@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL Edge Analytics — Semana 16 (27–28 Dic 2026)</title>
+<style>
+      :root {
+    --bg: #0f131a;
+    --card: #161b25;
+    --card2: #1e2432;
+    --border: #2a3347;
+    --text: #f3f5f8;
+    --muted: #98a4bc;
+    --accent: #38bdf8;      /* fresh sky blue (not harsh neon) */
+    --blue: #60a5fa;        /* crisp cobalt */
+    --mint: #34d399;        /* fresh mint for +EV */
+    --amber: #fbbf24;       /* warm amber */
+    --red: #f87171;         /* soft coral red */
+    --win-bg: rgba(52,211,153,.14);
+    --amber-bg: rgba(251,191,36,.14);
+    --red-bg: rgba(248,113,113,.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+  header {
+    background: #0d121b; border-bottom: 1px solid var(--border);
+    padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20;
+  }
+  .brand { font-weight: 800; letter-spacing: .5px; font-size: 1.05rem; }
+  .brand span { color: var(--accent); }
+  .badge-official {
+    font-size: .72rem; background: rgba(0,212,170,.12); color: var(--accent);
+    border: 1px solid rgba(0,212,170,.35); padding: 4px 10px; border-radius: 999px; font-weight: 600;
+  }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; background: #0f141e; border-bottom: 1px solid var(--border); }
+  nav button {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .86rem;
+  }
+  nav button:hover { color: var(--text); background: var(--card2); }
+  nav button.active { color: var(--bg); background: var(--accent); }
+  main { max-width: 1320px; margin: 0 auto; padding: 18px 20px 60px; }
+  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .kpi-label { font-size: .76rem; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .kpi-val { font-size: 1.4rem; font-weight: 800; margin-top: 4px; }
+  .kpi-sub { font-size: .78rem; color: var(--accent); margin-top: 4px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 10px; border-bottom: 1px solid var(--border); font-size: .78rem; text-transform: uppercase; }
+  td { padding: 11px 10px; border-bottom: 1px solid #1b2333; vertical-align: middle; }
+  tr.game-row { cursor: pointer; }
+  tr.game-row:hover { background: var(--card2); }
+  .prob-bar { height: 7px; background: #232c40; border-radius: 99px; overflow: hidden; display: flex; width: 120px; margin-top: 4px; }
+  .prob-away { background: var(--blue); }
+  .prob-home { background: var(--accent); }
+  .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: .72rem; font-weight: 700; }
+  .pill-ev { background: rgba(0,212,170,.14); color: var(--accent); }
+  .pill-out { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.3); }
+  .pill-q { background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.3); }
+  .pill-ok { background: rgba(59,130,246,.15); color: #93c5fd; border: 1px solid rgba(59,130,246,.3); }
+  .pill-live { background: rgba(245,158,11,.2); color: #fde68a; border: 1px solid rgba(245,158,11,.5); }
+  .pill-win { background: rgba(16,185,129,.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
+  .pill-loss { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+  .split { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  @media(max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .injury-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  @media(max-width: 650px) { .injury-box { grid-template-columns: 1fr; } }
+  .injury-col { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: .82rem; line-height: 1.5; }
+  .prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
+  .prop-card { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .prop-card h4 { font-size: .92rem; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .prop-card p { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+  .btn { background: var(--accent); color: #071310; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: .8rem; cursor: pointer; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px; font-weight: 600; font-size: .78rem; cursor: pointer; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  canvas { width: 100%; height: 220px; background: #0e131d; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .hidden { display: none !important; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+  select, input[type="number"], input[type="text"] {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 8px; font-size: .84rem;
+  }
+  .footer-note { margin-top: 18px; font-size: .75rem; color: var(--muted); text-align: center; }
+
+  .game-fallback-wrap { margin-top: 18px; }
+  details.game-card-native {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  details.game-card-native summary {
+    padding: 13px 16px; cursor: pointer; font-weight: 700; font-size: .92rem;
+    list-style: none; display: flex; justify-content: space-between; align-items: center;
+    background: var(--card2);
+  }
+  details.game-card-native summary::-webkit-details-marker { display: none; }
+  details.game-card-native[open] summary { border-bottom: 1px solid var(--border); color: var(--accent); }
+  details.game-card-native .dc-body { padding: 14px 16px; font-size: .85rem; line-height: 1.55; }
+
+
+  .odds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .odds-field { display: flex; flex-direction: column; gap: 4px; }
+  .odds-field label { font-size: .74rem; color: var(--muted); font-weight: 600; }
+  .odds-field input { width: 100%; }
+  .best-opp-box {
+    background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.4);
+    border-radius: 10px; padding: 12px 14px; margin: 12px 0; font-size: .88rem; line-height: 1.5;
+  }
+  .ev-pos { color: var(--accent); font-weight: 700; }
+  .ev-neg { color: #fca5a5; font-weight: 600; }
+  .edge-row-best { background: rgba(0,212,170,.08); }
+  .prop-odds-input { width: 72px; padding: 4px 6px !important; font-size: .8rem !important; }
+
+
+  body { background: radial-gradient(circle at top right, #1b212a 0%, #111418 55%); }
+  header { background: rgba(17,20,24,.94); backdrop-filter: blur(8px); }
+  .brand { font-family: Georgia, "Times New Roman", serif; font-size: 1.18rem; letter-spacing: .3px; }
+  .brand span { color: var(--amber); font-style: italic; }
+  nav { background: #14181e; }
+  nav button { transition: all .18s ease; }
+  nav button.active { background: var(--accent); color: #0e1210; }
+  .card { box-shadow: 0 4px 18px rgba(0,0,0,.22); border-radius: 14px; }
+  .team-chip {
+    display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+  }
+  .team-logo {
+    width: 24px; height: 24px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; font-size: .62rem; font-weight: 800;
+    letter-spacing: .3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
+  .team-logo-lg {
+    width: 34px; height: 34px; font-size: .78rem;
+  }
+  .pill-ev { background: var(--win-bg); color: #a7c9ba; border: 1px solid rgba(125,166,149,.35); }
+  .pill-live { background: var(--amber-bg); color: #dfbe89; border: 1px solid rgba(194,155,97,.35); }
+  .pill-ok { background: rgba(110,136,163,.16); color: #a9bdd1; border: 1px solid rgba(110,136,163,.35); }
+  .pill-win { background: var(--win-bg); color: #a7c9ba; border: 1px solid rgba(125,166,149,.4); }
+  .pill-loss { background: var(--red-bg); color: #dca4a0; border: 1px solid rgba(184,111,106,.4); }
+  .btn { background: var(--accent); color: #0e1210; }
+  .btn:hover { background: #8eb7a6; }
+  .best-opp-box { background: var(--win-bg); border-color: rgba(125,166,149,.45); }
+  .ev-pos { color: #9ec4b3; }
+  .ev-neg { color: #dca4a0; }
+  .edge-row-best { background: rgba(125,166,149,.1); }
+  .tagline-sub { font-size: .72rem; color: var(--muted); font-style: italic; margin-left: 8px; }
+
+
+  /* Youthful, modern sports-tech override */
+  body {
+    background: radial-gradient(circle at 15% 0%, #1d273b 0%, #0f131a 48%, #0c1017 100%);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    background: rgba(15, 19, 26, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  }
+  .brand {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 900;
+    font-size: 1.15rem;
+    letter-spacing: -0.3px;
+    text-transform: uppercase;
+  }
+  .brand span {
+    color: var(--accent);
+    font-style: normal;
+  }
+  .tagline-sub {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: .74rem;
+    letter-spacing: .2px;
+    text-transform: none;
+  }
+  .badge-official {
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    font-weight: 700;
+  }
+  nav {
+    background: rgba(18, 23, 33, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: .84rem;
+    transition: transform .15s ease, background .18s ease, color .18s ease;
+  }
+  nav button:hover {
+    background: #252d3d;
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+  nav button.active {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: #081018;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(25,31,43,0.96) 0%, rgba(20,25,35,0.98) 100%);
+    border: 1px solid rgba(148,163,184,0.14);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    padding: 18px;
+  }
+  .grid-kpi .card {
+    position: relative;
+    overflow: hidden;
+  }
+  .grid-kpi .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    opacity: .75;
+  }
+  .kpi-val { font-size: 1.5rem; letter-spacing: -0.4px; }
+  .kpi-sub { color: var(--mint); font-weight: 600; }
+  tr.game-row { transition: background .15s ease, transform .12s ease; }
+  tr.game-row:hover { background: rgba(56, 189, 248, 0.08); }
+  .team-logo {
+    width: 28px; height: 28px; font-size: .66rem;
+    border: 2px solid rgba(255,255,255,.22);
+    box-shadow: 0 3px 8px rgba(0,0,0,.38);
+  }
+  .team-logo-lg { width: 40px; height: 40px; font-size: .85rem; }
+  .prob-bar { height: 8px; background: #263042; }
+  .prob-away { background: linear-gradient(90deg, #38bdf8, #60a5fa); }
+  .prob-home { background: linear-gradient(90deg, #10b981, #34d399); }
+  .pill { border-radius: 999px; padding: 4px 10px; font-weight: 700; }
+  .pill-ev { background: var(--win-bg); color: #6ee7b7; border: 1px solid rgba(52,211,153,.35); }
+  .pill-live { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(251,191,36,.38); }
+  .pill-ok { background: rgba(96,165,250,.14); color: #93c5fd; border: 1px solid rgba(96,165,250,.3); }
+  .pill-win { background: var(--win-bg); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .pill-loss { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(248,113,113,.38); }
+  .btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
+    color: #071318;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(56,189,248,.22);
+    transition: transform .14s ease, filter .14s ease;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-outline { border-radius: 999px; font-weight: 700; transition: all .15s ease; }
+  .btn-outline:hover { background: rgba(56,189,248,.12); border-color: var(--accent); color: #7dd3fc; }
+  .prop-card {
+    border-radius: 14px;
+    border: 1px solid rgba(148,163,184,0.14);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .prop-card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,.4); }
+  .best-opp-box {
+    background: linear-gradient(135deg, rgba(52,211,153,.14), rgba(56,189,248,.1));
+    border: 1px solid rgba(52,211,153,.42);
+    border-radius: 14px;
+  }
+  .ev-pos { color: #6ee7b7; }
+  .ev-neg { color: #fca5a5; }
+  .edge-row-best { background: rgba(52,211,153,.1); }
+  details.game-card-native { border-radius: 14px; }
+
+
+  .sgp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; margin-top: 14px; }
+  .sgp-card {
+    background: linear-gradient(160deg, rgba(26,33,48,0.98) 0%, rgba(16,21,31,0.98) 100%);
+    border: 1px solid rgba(251,191,36,0.35);
+    border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.32); position: relative; overflow: hidden;
+  }
+  .sgp-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #fbbf24, #f97316, #38bdf8);
+  }
+  .sgp-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sgp-odds-badge {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #111318; font-weight: 900; font-size: .88rem; padding: 5px 12px;
+    border-radius: 999px; letter-spacing: .2px; box-shadow: 0 3px 10px rgba(251,191,36,0.28);
+  }
+  .sgp-legs { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 2px 0; }
+  .sgp-legs li {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(148,163,184,0.12);
+    border-radius: 10px; padding: 7px 10px; font-size: .82rem; display: flex;
+    justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .sgp-leg-cat {
+    font-size: .68rem; text-transform: uppercase; font-weight: 800; letter-spacing: .4px;
+    padding: 2px 7px; border-radius: 6px; background: rgba(56,189,248,0.14); color: #7dd3fc;
+    flex-shrink: 0;
+  }
+  .sgp-footer {
+    border-top: 1px solid var(--border); padding-top: 9px; font-size: .78rem;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">NFL <span>Edge Analytics</span> <span class="tagline-sub">• Semana 16 • Picks, Props &amp; Edge</span></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn" id="btn-live-sync" onclick="cargarPartidosNFL(true)" style="padding:6px 12px;font-size:.76rem;">🔄 Actualizar en vivo</button>
+    <div class="badge-official" id="live-status-badge">Corte 11:05 AM CST • Lun 28 Dic 2026 (MNF)</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('dashboard', this)">Dashboard</button>
+  <button onclick="showTab('live', this)">🔴 En Vivo (IA)</button>
+  <button onclick="showTab('game', this)">Análisis de Partido &amp; Monte Carlo</button>
+  <button onclick="showTab('bestbets', this)">Best Bets &amp; Auditoría</button>
+  <button onclick="showTab('props', this)">Props &amp; Matchups</button>
+  <button onclick="showTab('sgp', this)">🔥 SGP +1000 (Bet Builder)</button>
+  <button onclick="showTab('parlay', this)">Parlays &amp; Correlación</button>
+  <button onclick="showTab('bankroll', this)">Bankroll &amp; Kelly</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard">
+    <div class="grid-kpi">
+      <div class="card">
+        <div class="kpi-label">Jornada Verificada</div>
+        <div class="kpi-val">Semana 16 NFL</div>
+        <div class="kpi-sub">10 partidos (incluye MNF hoy)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Rosters Depurados</div>
+        <div class="kpi-val">NFL.com / CBS</div>
+        <div class="kpi-sub">Sin Kyler Murray • Sin Pickens</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">En Vivo (Q4)</div>
+        <div class="kpi-val">2 Partidos</div>
+        <div class="kpi-sub">TEN 3–16 LV • SF 9–13 KC</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">MNF Hoy (7:15 PM CST)</div>
+        <div class="kpi-val">NYG @ DET</div>
+        <div class="kpi-sub">DET -6.5 • O/U 51.5 (Ref.)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Cartelera Semana 16 (27–28 Dic 2026, CST) — Haz clic en un partido para analizar</span>
+        <span class="pill pill-ev">MNF Hoy 7:15 PM CST</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora / Estado</th>
+              <th>Enfrentamiento</th>
+              <th>Estadio</th>
+              <th>Spread (Ref)</th>
+              <th>Total (O/U)</th>
+              <th>Prob. Modelo</th>
+              <th>Ventaja / Edge</th><th>Abrir</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-tbody">
+            <tr class="game-row" data-game-id="nyg-det" onclick="openGame('nyg-det')" role="button" tabindex="0">
+              <td><span class="pill pill-ev">HOY 7:15 PM MNF</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#1c3266;color:#d63939" title="Giants">NYG</span><strong>Giants (8-5-1)</strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#006994;color:#d4dce6" title="Lions">DET</span><strong>Lions (11-3)</strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">Ford Field, Detroit</td>
+              <td>DET -6.5</td><td>51.5</td>
+              <td><div style="font-size:.76rem">28% / 72%</div><div class="prob-bar"><div class="prob-away" style="width:28%"></div><div class="prob-home" style="width:72%"></div></div></td>
+              <td><span class="pill pill-ev">DET -6.5 / Gibbs TD</span></td>
+            <td><a href="#detalle-nyg-det" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('nyg-det'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="jax-dal" onclick="openGame('jax-dal')" role="button" tabindex="0">
+              <td><span class="pill pill-ev">7:20 PM SNF</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#2f5d62;color:#c8a96e" title="Jaguars">JAX</span><strong>Jaguars (10-4)</strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#2b3e55;color:#cfd4dc" title="Cowboys">DAL</span><strong>Cowboys (5-9)</strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">AT&amp;T Stadium, Arlington</td>
+              <td>JAX -3.5</td><td>54.5–56.5</td>
+              <td><div style="font-size:.76rem">61% / 39%</div><div class="prob-bar"><div class="prob-away" style="width:61%"></div><div class="prob-home" style="width:39%"></div></div></td>
+              <td><span class="pill pill-ev">JAX -3.5 / Over 54.5</span></td>
+            <td><a href="#detalle-jax-dal" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('jax-dal'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="sf-kc" onclick="openGame('sf-kc')" role="button" tabindex="0">
+              <td><span class="pill pill-live">Q4 6:45 • 9-13</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#7a3538;color:#c8a96e" title="49ers">SF</span><strong>49ers </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#8c3b36;color:#d8b46a" title="Chiefs">KC</span><strong>Chiefs </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">Arrowhead Stadium, Kansas City</td>
+              <td>KC -3.5</td><td>44.5</td>
+              <td><div style="font-size:.76rem">41% / 59%</div><div class="prob-bar"><div class="prob-away" style="width:41%"></div><div class="prob-home" style="width:59%"></div></div></td>
+              <td><span class="pill pill-live">KC liderando 13-9</span></td>
+            <td><a href="#detalle-sf-kc" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('sf-kc'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="ten-lv" onclick="openGame('ten-lv')" role="button" tabindex="0">
+              <td><span class="pill pill-live">Q4 10:00 • 3-16</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#355070;color:#9ab8d3" title="Titans">TEN</span><strong>Titans </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#2c3036;color:#b8bec7" title="Raiders">LV</span><strong>Raiders </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">Allegiant Stadium, Las Vegas</td>
+              <td>LV -1.5</td><td>41.0</td>
+              <td><div style="font-size:.76rem">47% / 53%</div><div class="prob-bar"><div class="prob-away" style="width:47%"></div><div class="prob-home" style="width:53%"></div></div></td>
+              <td><span class="pill pill-live">LV liderando 16-3</span></td>
+            <td><a href="#detalle-ten-lv" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('ten-lv'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="tb-atl" onclick="openGame('tb-atl')" role="button" tabindex="0">
+              <td><span class="pill pill-ok">12:00 PM • FINAL</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#783635;color:#b5afa8" title="Buccaneers">TB</span><strong>Buccaneers </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#2a2d32;color:#9e4747" title="Falcons">ATL</span><strong>Falcons </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">Mercedes-Benz Stadium, Atlanta</td>
+              <td>TB -2.5</td><td>42.5</td>
+              <td><div style="font-size:.76rem">57% / 43%</div><div class="prob-bar"><div class="prob-away" style="width:57%"></div><div class="prob-home" style="width:43%"></div></div></td>
+              <td><span class="pill pill-ok">Cerrado</span></td>
+            <td><a href="#detalle-tb-atl" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('tb-atl'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="cle-bal" onclick="openGame('cle-bal')" role="button" tabindex="0">
+              <td><span class="pill pill-ok">12:00 PM • FINAL</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#5c3c2e;color:#c97b4b" title="Browns">CLE</span><strong>Browns </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#3a3254;color:#b8a06a" title="Ravens">BAL</span><strong>Ravens </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">M&amp;T Bank Stadium, Baltimore</td>
+              <td>BAL -6.5</td><td>41.5</td>
+              <td><div style="font-size:.76rem">31% / 69%</div><div class="prob-bar"><div class="prob-away" style="width:31%"></div><div class="prob-home" style="width:69%"></div></div></td>
+              <td><span class="pill pill-ok">Cerrado</span></td>
+            <td><a href="#detalle-cle-bal" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('cle-bal'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="lac-mia" onclick="openGame('lac-mia')" role="button" tabindex="0">
+              <td><span class="pill pill-ok">12:00 PM • FINAL</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#3b6d8c;color:#d4b85e" title="Chargers">LAC</span><strong>Chargers </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#346e73;color:#c87e5a" title="Dolphins">MIA</span><strong>Dolphins </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">Hard Rock Stadium, Miami</td>
+              <td>LAC -1.5</td><td>44.5</td>
+              <td><div style="font-size:.76rem">54% / 46%</div><div class="prob-bar"><div class="prob-away" style="width:54%"></div><div class="prob-home" style="width:46%"></div></div></td>
+              <td><span class="pill pill-ok">Cerrado</span></td>
+            <td><a href="#detalle-lac-mia" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('lac-mia'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="ari-no" onclick="openGame('ari-no')" role="button" tabindex="0">
+              <td><span class="pill pill-ok">12:00 PM • FINAL</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#6e2e36;color:#e0ddd5" title="Cardinals">ARI</span><strong>Cardinals </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#29292b;color:#c2aa76" title="Saints">NO</span><strong>Saints </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">Caesars Superdome, Nueva Orleans</td>
+              <td>NO -2.5</td><td>39.5</td>
+              <td><div style="font-size:.76rem">42% / 58%</div><div class="prob-bar"><div class="prob-away" style="width:42%"></div><div class="prob-home" style="width:58%"></div></div></td>
+              <td><span class="pill pill-ok">Cerrado</span></td>
+            <td><a href="#detalle-ari-no" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('ari-no'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="ne-nyj" onclick="openGame('ne-nyj')" role="button" tabindex="0">
+              <td><span class="pill pill-ok">12:00 PM • FINAL</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#28384c;color:#a84c4c" title="Patriots">NE</span><strong>Patriots </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#2e4d3e;color:#d6d9d2" title="Jets">NYJ</span><strong>Jets </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">MetLife Stadium, East Rutherford</td>
+              <td>NYJ -3.5</td><td>37.5</td>
+              <td><div style="font-size:.76rem">38% / 62%</div><div class="prob-bar"><div class="prob-away" style="width:38%"></div><div class="prob-home" style="width:62%"></div></div></td>
+              <td><span class="pill pill-ok">Cerrado</span></td>
+            <td><a href="#detalle-ne-nyj" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('ne-nyj'); return false;">Ver →</a></td>
+            </tr>
+            <tr class="game-row" data-game-id="car-pit" onclick="openGame('car-pit')" role="button" tabindex="0">
+              <td><span class="pill pill-ok">12:00 PM • FINAL</span></td>
+              <td><span class="team-chip"><span class="team-logo" style="background:#2d556e;color:#bfc5cc" title="Panthers">CAR</span><strong>Panthers </strong></span> <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> <span class="team-chip"><span class="team-logo" style="background:#2b2d30;color:#d1b254" title="Steelers">PIT</span><strong>Steelers </strong></span></td>
+              <td style="color:var(--muted);font-size:.82rem">Acrisure Stadium, Pittsburgh</td>
+              <td>PIT -6.5</td><td>40.5</td>
+              <td><div style="font-size:.76rem">30% / 70%</div><div class="prob-bar"><div class="prob-away" style="width:30%"></div><div class="prob-home" style="width:70%"></div></div></td>
+              <td><span class="pill pill-ok">Cerrado</span></td>
+            <td><a href="#detalle-car-pit" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame('car-pit'); return false;">Ver →</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="game-fallback-wrap">
+      <div class="section-title" style="margin-bottom:10px;">
+        <span>Acceso Directo a Cada Partido (Funciona incluso sin JavaScript)</span>
+        <span class="pill pill-ok">10 partidos</span>
+      </div>
+
+            <details class="game-card-native" id="detalle-nyg-det" open>
+        <summary><span>HOY 7:15 PM MNF — Giants (8-5-1) @ Lions (11-3)</span><span class="pill pill-ev">DET -6.5 • O/U 51.5</span></summary>
+        <div class="dc-body">
+          <p><strong>Ford Field, Detroit (ESPN)</strong> — Proyección base: Giants 22.5 – Lions 29.0 (28% / 72%).</p>
+          <p style="margin-top:6px;"><strong>Bajas DET:</strong> Thomas Harper (S, Out), Giovanni Manu (OL, Out), Blake Miller (T, Out). Cuestionables: Amon-Ra St. Brown (WR, costillas), Devin Cochran (OL), Tyler Lacy (DL).</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props activas:</strong> Jared Goff Over 252.5 Pass Yds (1.90) • Jahmyr Gibbs Over 92.5 Rush Yds (1.91) • Malik Nabers Over 72.5 Rec Yds (1.90).</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-jax-dal">
+        <summary><span>7:20 PM SNF — Jaguars (10-4) @ Cowboys (5-9)</span><span class="pill pill-ev">JAX -3.5 • O/U 54.5–56.5</span></summary>
+        <div class="dc-body">
+          <p><strong>AT&amp;T Stadium, Arlington</strong> — Proyección base: Jaguars 29.5 – Cowboys 26.0 (61% / 39%).</p>
+          <p style="margin-top:6px;"><strong>Bajas JAX:</strong> LeQuint Allen Jr. (OUT), Zach Durfee (IR), Cole Van Lanen (IR). Cuestionables: Travis Hunter, Daniel Faalele.</p>
+          <p><strong>Bajas DAL:</strong> DaRon Bland (IR), Camden Brown (IR). Cuestionables: Tyler Goodson, Otito Ogbonnia.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props activas:</strong> Trevor Lawrence Over 244.5 Pass Yds (1.90) • CeeDee Lamb Over 82.5 Rec Yds (1.90) • Brian Thomas Jr. Over 68.5 Rec Yds (1.91).</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-sf-kc">
+        <summary><span>Q4 6:45 (9-13) — 49ers @ Chiefs</span><span class="pill pill-live">KC -3.5 • O/U 44.5</span></summary>
+        <div class="dc-body">
+          <p><strong>Arrowhead Stadium, Kansas City</strong> — En vivo 4Q: Chiefs lidera 13-9 (41% / 59%).</p>
+          <p style="margin-top:6px;"><strong>Bajas SF:</strong> Mike Evans, Deebo Samuel, Dominick Puni, Deommodore Lenoir, Isaac Guerendo.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props activas:</strong> Travis Kelce Over 5.5 Rec • Brock Purdy Under 228.5 Pass Yds • Christian McCaffrey Over 4.5 Rec.</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-ten-lv">
+        <summary><span>Q4 10:00 (3-16) — Titans @ Raiders</span><span class="pill pill-live">LV -1.5 • O/U 41.0</span></summary>
+        <div class="dc-body">
+          <p><strong>Allegiant Stadium, Las Vegas</strong> — En vivo 4Q: Raiders domina 16-3 (47% / 53%).</p>
+          <p style="margin-top:6px;"><strong>Bajas TEN:</strong> Carnell Tate, John Franklin-Myers, Truman Jones, James Williams, Tommy Townsend.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props activas:</strong> Brock Bowers Over 68.5 Rec Yds • Ashton Jeanty Over 72.5 Rush Yds • Calvin Ridley Over 58.5 Rec Yds.</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-tb-atl">
+        <summary><span>12:00 PM FINAL — Buccaneers @ Falcons</span><span class="pill pill-ok">TB -2.5 • O/U 42.5</span></summary>
+        <div class="dc-body">
+          <p><strong>Mercedes-Benz Stadium, Atlanta</strong> — Proyección base: TB 22.5 – ATL 20.0 (57% / 43%).</p>
+          <p style="margin-top:6px;"><strong>Bajas ATL:</strong> Bijan Robinson (OUT), Drake London (OUT), Billy Bowman Jr. (OUT). QB titular: Daniel Jones.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props:</strong> Daniel Jones Under 215.5 Pass Yds • Baker Mayfield Over 242.5 Pass Yds • Tyler Allgeier Over 58.5 Rush Yds.</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-cle-bal">
+        <summary><span>12:00 PM FINAL — Browns @ Ravens</span><span class="pill pill-ok">BAL -6.5 • O/U 41.5</span></summary>
+        <div class="dc-body">
+          <p><strong>M&amp;T Bank Stadium, Baltimore</strong> — Proyección base: CLE 17.5 – BAL 24.0 (31% / 69%).</p>
+          <p style="margin-top:6px;"><strong>Bajas CLE:</strong> Mike Hall, Tyson Campbell. <strong>Bajas BAL:</strong> Mike Green, Nate Wiggins, Jaylinn Hawkins.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props:</strong> Mark Andrews Over 48.5 Rec Yds • Lamar Jackson Over 54.5 Rush Yds • Harold Fannin Jr. Over 3.5 Rec.</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-lac-mia">
+        <summary><span>12:00 PM FINAL — Chargers @ Dolphins</span><span class="pill pill-ok">LAC -1.5 • O/U 44.5</span></summary>
+        <div class="dc-body">
+          <p><strong>Hard Rock Stadium, Miami</strong> — Proyección base: LAC 23.0 – MIA 21.5 (54% / 46%).</p>
+          <p style="margin-top:6px;"><strong>Bajas LAC:</strong> Tre Harris, Isaiah World, Daiyan Henley. <strong>Bajas MIA:</strong> Jalen Reagor, Jonah Savaiinaea, Zayne Anderson.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props:</strong> Justin Herbert Over 248.5 Pass Yds • Ladd McConkey Over 64.5 Rec Yds • De'Von Achane Over 4.5 Rec.</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-ari-no">
+        <summary><span>12:00 PM FINAL — Cardinals @ Saints</span><span class="pill pill-ok">NO -2.5 • O/U 39.5</span></summary>
+        <div class="dc-body">
+          <p><strong>Caesars Superdome, Nueva Orleans</strong> — Proyección base: ARI 18.5 – NO 21.0 (42% / 58%). Sin Kyler Murray (ARI).</p>
+          <p style="margin-top:6px;"><strong>Bajas ARI:</strong> Kedon Slovis, Gardner Minshew (IR), James Conner (IR), Trey Benson (IR), Michael Wilson (IR). <strong>NO:</strong> Tyler Shough.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props:</strong> Trey McBride Over 5.5 Rec • Marvin Harrison Jr. Under 62.5 Rec Yds • Alvin Kamara Over 88.5 R+R.</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-ne-nyj">
+        <summary><span>12:00 PM FINAL — Patriots @ Jets</span><span class="pill pill-ok">NYJ -3.5 • O/U 37.5</span></summary>
+        <div class="dc-body">
+          <p><strong>MetLife Stadium, East Rutherford</strong> — Proyección base: NE 17.0 – NYJ 20.5 (38% / 62%).</p>
+          <p style="margin-top:6px;"><strong>Bajas NE:</strong> Drake Maye (peroné), TreVeyon Henderson, Reggie Gilliam. <strong>Bajas NYJ:</strong> Anez Cooper, Tyler Baron.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props:</strong> Tommy DeVito Under 178.5 Pass Yds • Garrett Wilson Over 68.5 Rec Yds • Breece Hall Over 69.5 Rush Yds.</p>
+        </div>
+      </details>
+
+      <details class="game-card-native" id="detalle-car-pit">
+        <summary><span>12:00 PM FINAL — Panthers @ Steelers</span><span class="pill pill-ok">PIT -6.5 • O/U 40.5</span></summary>
+        <div class="dc-body">
+          <p><strong>Acrisure Stadium, Pittsburgh</strong> — Proyección base: CAR 17.0 – PIT 23.5 (30% / 70%). WRs PIT: DK Metcalf y Michael Pittman Jr.</p>
+          <p style="margin-top:6px;"><strong>Bajas CAR:</strong> Darren Waller, Jaycee Horn (IR), Patrick Jones II. <strong>Bajas PIT:</strong> Mason Rudolph, Pat Freiermuth, Mason McCormick.</p>
+          <p style="margin-top:6px;color:var(--accent);"><strong>Props:</strong> DK Metcalf Over 69.5 Rec Yds • Michael Pittman Jr. Over 4.5 Rec • Jaylen Warren Over 58.5 Rush Yds.</p>
+        </div>
+      </details>
+    </div>
+
+  </section>
+
+  <!-- EN VIVO (IA) -->
+  <section id="tab-live" class="hidden">
+    <div class="card">
+      <div class="section-title">
+        <span>🔴 En Vivo — Análisis IA para Entradas Fuertes (High-Conviction)</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="pill pill-live" id="live-tab-count">0 en juego</span>
+          <button type="button" class="btn" onclick="cargarPartidosNFL(true)">🔄 Actualizar marcadores</button>
+        </div>
+      </div>
+      <p style="font-size:.86rem;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+        Este módulo compara el <strong>marcador real en vivo</strong> contra la <strong>proyección base del modelo</strong> y la ventaja pre-partido. Detecta cuándo un partido está por debajo/encima del ritmo esperado o cuando el favorito va abajo/cerrado para entrar con <strong>stake fuerte (+EV)</strong> usando Kelly fraccionado.
+      </p>
+      <div id="live-ai-grid" class="prop-grid" style="grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));"></div>
+    </div>
+  </section>
+
+  <!-- GAME ANALYSIS -->
+  <section id="tab-game" class="hidden">
+    <div class="controls">
+      <button type="button" class="btn-outline" onclick="showTab('dashboard', document.querySelectorAll('nav button')[0])">← Dashboard</button>
+      <label for="game-select" style="font-size:.85rem;color:var(--muted)">Partido:</label>
+      <select id="game-select" onchange="renderGameView()">
+        <option value="nyg-det" selected>HOY 7:15 PM MNF — Giants (8-5-1) @ Lions (11-3)</option>
+        <option value="jax-dal">7:20 PM SNF — Jaguars (10-4) @ Cowboys (5-9)</option>
+        <option value="sf-kc">Q4 6:45 — 49ers (9) @ Chiefs (13)</option>
+        <option value="ten-lv">Q4 10:00 — Titans (3) @ Raiders (16)</option>
+        <option value="tb-atl">12:00 PM — Buccaneers @ Falcons</option>
+        <option value="cle-bal">12:00 PM — Browns @ Ravens</option>
+        <option value="lac-mia">12:00 PM — Chargers @ Dolphins</option>
+        <option value="ari-no">12:00 PM — Cardinals @ Saints</option>
+        <option value="ne-nyj">12:00 PM — Patriots @ Jets</option>
+        <option value="car-pit">12:00 PM — Panthers @ Steelers</option>
+      </select>
+      <button class="btn" onclick="runMonteCarlo()">▶ Re-simular 10,000 partidos</button>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="section-title">
+          <span id="gv-title">Jaguars @ Cowboys</span>
+          <span class="pill pill-ev" id="gv-meta">7:20 PM CST</span>
+        </div>
+        <p id="gv-summary" style="font-size:.86rem;color:var(--muted);line-height:1.5;margin-bottom:12px;"></p>
+        <div class="injury-box" id="gv-injuries"></div>
+        <div style="margin-top:16px;">
+          <div class="section-title"><span>Simulador Monte Carlo (10,000 iteraciones)</span><span id="mc-result" style="font-size:.82rem;color:var(--accent)"></span></div>
+          <canvas id="mc-canvas" width="600" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Escenarios "What-If"</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:.84rem;">
+          <label><input type="checkbox" id="wf-wind" onchange="runMonteCarlo()"> Viento fuerte / lluvia (baja puntos totales)</label>
+          <label><input type="checkbox" id="wf-neutral" onchange="runMonteCarlo()"> Campo neutro (elimina ventaja de localía)</label>
+          <label><input type="checkbox" id="wf-away-qb" onchange="runMonteCarlo()"> Ajuste extra por baja ofensiva visitante</label>
+        </div>
+        <hr style="border-color:var(--border);margin:14px 0;">
+        <div id="gv-pick" style="font-size:.86rem;line-height:1.55;"></div>
+      </div>
+    </div>
+
+
+    <div class="card" id="market-calc-card">
+      <div class="section-title">
+        <span>💰 Calculadora de Cuotas Reales &amp; Mejor Oportunidad de Mercado</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:.76rem;color:var(--muted);">Formato: Cuota Decimal (ej. 1.91) o Americana (ej. -110 / +145)</span>
+          <button type="button" class="btn" onclick="calcMarketEdges()">⚡ Calcular Mejor Oportunidad</button>
+        </div>
+      </div>
+
+      <div class="odds-grid">
+        <div class="odds-field">
+          <label id="lbl-ml-away">ML Visitante</label>
+          <input type="text" id="in-ml-away" placeholder="ej. 1.62 o -160" oninput="calcMarketEdges()">
+        </div>
+        <div class="odds-field">
+          <label id="lbl-ml-home">ML Local</label>
+          <input type="text" id="in-ml-home" placeholder="ej. 2.40 o +140" oninput="calcMarketEdges()">
+        </div>
+        <div class="odds-field">
+          <label id="lbl-spread-line">Spread (Línea Visitante)</label>
+          <input type="number" step="0.5" id="in-spread-line" placeholder="ej. -3.5" oninput="calcMarketEdges()">
+        </div>
+        <div class="odds-field">
+          <label id="lbl-spread-away">Cuota Spread Visitante</label>
+          <input type="text" id="in-spread-away" value="1.91" oninput="calcMarketEdges()">
+        </div>
+        <div class="odds-field">
+          <label id="lbl-spread-home">Cuota Spread Local</label>
+          <input type="text" id="in-spread-home" value="1.91" oninput="calcMarketEdges()">
+        </div>
+        <div class="odds-field">
+          <label>Total (O/U Línea)</label>
+          <input type="number" step="0.5" id="in-total-line" placeholder="ej. 54.5" oninput="calcMarketEdges()">
+        </div>
+        <div class="odds-field">
+          <label>Cuota Over</label>
+          <input type="text" id="in-over-odds" value="1.91" oninput="calcMarketEdges()">
+        </div>
+        <div class="odds-field">
+          <label>Cuota Under</label>
+          <input type="text" id="in-under-odds" value="1.91" oninput="calcMarketEdges()">
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <div style="font-size:.82rem;font-weight:700;margin-bottom:6px;color:var(--muted);">Cuotas de Props del Partido (edítalas para incluirlas en el ranking):</div>
+        <div id="in-props-odds" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+      </div>
+
+      <div id="best-opportunity-banner" class="best-opp-box">
+        Ingresa tus cuotas de Playdoit/casa de apuestas arriba para que el modelo compare su probabilidad real contra la implícita y ordene las mejores oportunidades (+EV).
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ranking</th>
+              <th>Mercado / Selección</th>
+              <th>Cuota</th>
+              <th>Prob. Implícita</th>
+              <th>Prob. Modelo</th>
+              <th>Edge</th>
+              <th>EV%</th>
+              <th>1/4 Kelly (% Bank)</th>
+            </tr>
+          </thead>
+          <tbody id="market-edges-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Props de Jugadores ACTIVOS en este Partido</span>
+        <span class="pill pill-ok">Depurado contra NFL.com</span>
+      </div>
+      <div class="prop-grid" id="gv-props"></div>
+    </div>
+    <div class="card" id="gv-sgp-card">
+      <div class="section-title">
+        <span>🔥 Bet Builder +1000 de este Partido (Same Game Parlay)</span>
+        <span class="pill pill-live">Momio mínimo +1000</span>
+      </div>
+      <div id="gv-sgp-container"></div>
+    </div>
+  </section>
+
+  <!-- BEST BETS & AUDIT -->
+  <section id="tab-bestbets" class="hidden">
+    <div class="card">
+      <div class="section-title">
+        <span>🔥 En Vivo / Por Jugar (Aún Abiertos — 5:43 PM CST)</span>
+        <span class="pill pill-ev">Foco SNF: Jaguars @ Cowboys</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Partido / Estado</th>
+              <th>Selección (Playdoit Ref.)</th>
+              <th>Cuota Ref.</th>
+              <th>Prob. Modelo</th>
+              <th>EV%</th>
+              <th>Motivo Oficial</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-ev">MNF 7:15 PM</span><br>NYG (8-5-1) @ DET (11-3)</td>
+              <td><strong>Lions -6.5</strong></td>
+              <td>1.91</td><td>60%</td><td><span class="pill pill-ev">+14.6%</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Lions 9-1 en últimos 10 y 5-0 ATS como favorito menor a 7 pts.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-ev">MNF 7:15 PM</span><br>NYG @ DET</td>
+              <td><strong>Jahmyr Gibbs Over 92.5 Rush Yds</strong></td>
+              <td>1.91</td><td>59%</td><td><span class="pill pill-ev">+12.7%</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Gibbs suma 1,470 yds y NYG permite 123.7 yds/juego por tierra.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-ev">SNF 7:20 PM</span><br>JAX (10-4) @ DAL (5-9)</td>
+              <td><strong>Jaguars -3.5</strong></td>
+              <td>1.91</td><td>61%</td><td><span class="pill pill-ev">+16.5%</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Trevor Lawrence activo y Cowboys sin DaRon Bland (IR).</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-ev">SNF 7:20 PM</span><br>JAX (10-4) @ DAL (5-9)</td>
+              <td><strong>Over 54.5 Puntos</strong></td>
+              <td>1.90</td><td>57%</td><td><span class="pill pill-ev">+8.3%</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Condiciones ideales bajo techo en AT&amp;T Stadium.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-ev">SNF 7:20 PM</span><br>JAX @ DAL</td>
+              <td><strong>Trevor Lawrence Over 244.5 Pass Yds</strong></td>
+              <td>1.90</td><td>57%</td><td><span class="pill pill-ev">+8.3%</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Alta médica del protocolo de conmoción confirmada.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-live">Q4 6:45</span><br>SF 9 – 13 KC</td>
+              <td><strong>KC ML (En juego)</strong></td>
+              <td>1.85</td><td>59%</td><td><span class="pill pill-live">En curso</span></td>
+              <td style="color:var(--muted);font-size:.82rem">KC arriba por 4 pts; SF sin Mike Evans ni Deebo Samuel.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-live">Q4 10:00</span><br>TEN 3 – 16 LV</td>
+              <td><strong>LV ML (En juego)</strong></td>
+              <td>1.80</td><td>53%</td><td><span class="pill pill-live">En curso</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Raiders domina 16-3 en el 4Q en Allegiant Stadium.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>📋 Auditoría de Best Bets Pre-Partido (12:00 PM CST — Cerradas)</span>
+        <span class="pill pill-ok">Balance registrado</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Partido</th>
+              <th>Selección Pre-Partido</th>
+              <th>Cuota Ref.</th>
+              <th>Estado</th>
+              <th>Motivo Oficial</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Panthers @ Steelers</td><td>DK Metcalf Over 69.5 Rec Yds</td><td>1.91</td>
+              <td><span class="pill pill-loss">Cerrada</span></td>
+              <td style="color:var(--muted);font-size:.82rem">WR1 activo de Steelers ante baja de Jaycee Horn (IR).</td>
+            </tr>
+            <tr>
+              <td>Buccaneers @ Falcons</td><td>Tyler Allgeier Over 58.5 Rush Yds</td><td>1.88</td>
+              <td><span class="pill pill-win">Cerrada</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Bijan Robinson descartado (rodilla).</td>
+            </tr>
+            <tr>
+              <td>Patriots @ Jets</td><td>Tommy DeVito Under 178.5 Pass Yds</td><td>1.90</td>
+              <td><span class="pill pill-win">Cerrada</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Drake Maye OUT; defensiva Jets en casa.</td>
+            </tr>
+            <tr>
+              <td>Cardinals @ Saints</td><td>Under 39.5 Puntos Totales</td><td>1.90</td>
+              <td><span class="pill pill-loss">Cerrada</span></td>
+              <td style="color:var(--muted);font-size:.82rem">Ambos equipos con bajas de QBs y armas en IR/OUT.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPS -->
+  <section id="tab-props" class="hidden">
+    <div class="card">
+      <div class="controls">
+        <input type="text" id="prop-search" placeholder="Buscar jugador o equipo..." oninput="renderAllProps()">
+        <select id="prop-pos" onchange="renderAllProps()">
+          <option value="ALL">Todas las posiciones</option>
+          <option value="QB">QB</option>
+          <option value="RB">RB</option>
+          <option value="WR">WR</option>
+          <option value="TE">TE</option>
+        </select>
+      </div>
+      <div class="prop-grid" id="all-props-grid"></div>
+    </div>
+  </section>
+
+  <!-- SGP +1000 BET BUILDER -->
+  <section id="tab-sgp" class="hidden">
+    <div class="card">
+      <div class="section-title">
+        <span>🔥 Bet Builder / Same Game Parlay (+1000 mínimo por partido)</span>
+        <span class="pill pill-live">10 Guiones Correlacionados</span>
+      </div>
+      <p style="font-size:.86rem;color:var(--muted);line-height:1.5;margin-bottom:12px;">
+        Cada tarjeta arma un <strong>parlay tosco del mismo partido (SGP)</strong> con momio estimado de <strong>+1000 o más (11.00+ decimal)</strong> combinando el guion esperado: resultado/spread, total de puntos, yardas de QB/WR/RB, anotaciones (TD), recepciones y total de goles de campo. <em>Los momios exactos pueden variar en Play Do It por el ajuste de correlación del SGP.</em>
+      </p>
+      <div class="controls">
+        <select id="sgp-filter" onchange="renderAllSGPs()">
+          <option value="ALL">Ver los 10 partidos</option>
+          <option value="nyg-det">HOY MNF — Giants @ Lions</option>
+          <option value="jax-dal">SNF — Jaguars @ Cowboys</option>
+          <option value="sf-kc">49ers @ Chiefs</option>
+          <option value="ten-lv">Titans @ Raiders</option>
+          <option value="tb-atl">Buccaneers @ Falcons</option>
+          <option value="cle-bal">Browns @ Ravens</option>
+          <option value="lac-mia">Chargers @ Dolphins</option>
+          <option value="ari-no">Cardinals @ Saints</option>
+          <option value="ne-nyj">Patriots @ Jets</option>
+          <option value="car-pit">Panthers @ Steelers</option>
+        </select>
+      </div>
+      <div class="sgp-grid" id="all-sgp-grid"></div>
+    </div>
+  </section>
+
+  <!-- PARLAY -->
+  <section id="tab-parlay" class="hidden">
+    <div class="card">
+      <div class="section-title">
+        <span>Generador de Parlays &amp; Detector de Correlación</span>
+        <button class="btn-outline" onclick="clearParlay()">Limpiar</button>
+      </div>
+      <div id="parlay-list" style="font-size:.88rem;color:var(--muted);margin-bottom:12px;">Agrega props desde "Análisis de Partido" o "Props &amp; Matchups".</div>
+      <div id="parlay-summary" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.86rem;"></div>
+    </div>
+  </section>
+
+  <!-- BANKROLL -->
+  <section id="tab-bankroll" class="hidden">
+    <div class="card" style="max-width:680px;">
+      <div class="section-title"><span>Calculadora de Bankroll &amp; Kelly Criterion</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div><label style="font-size:.78rem;color:var(--muted)">Bankroll ($ MXN)</label><br><input type="number" id="k-bank" value="10000" style="width:100%" oninput="calcKelly()"></div>
+        <div><label style="font-size:.78rem;color:var(--muted)">Cuota decimal</label><br><input type="number" id="k-odds" value="1.91" step="0.01" style="width:100%" oninput="calcKelly()"></div>
+        <div><label style="font-size:.78rem;color:var(--muted)">Probabilidad del modelo (%)</label><br><input type="number" id="k-prob" value="58" step="0.5" style="width:100%" oninput="calcKelly()"></div>
+        <div>
+          <label style="font-size:.78rem;color:var(--muted)">Modo</label><br>
+          <select id="k-frac" style="width:100%" onchange="calcKelly()">
+            <option value="0.25">1/4 Kelly (Conservador)</option>
+            <option value="0.5">1/2 Kelly (Moderado)</option>
+            <option value="1">Kelly Completo</option>
+          </select>
+        </div>
+      </div>
+      <div id="kelly-out" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:.9rem;line-height:1.6;"></div>
+    </div>
+  </section>
+
+  <div class="footer-note">NFL Edge Analytics • Semana 16 (27–28 Dic 2026) • Rosters depurados contra NFL.com &amp; Steelers.com • 100% autónomo.</div>
+</main>
+
+<script>
+
+const TEAM_LOGOS = {
+  Jaguars:['JAX','#2f5d62','#c8a96e'], Cowboys:['DAL','#2b3e55','#cfd4dc'],
+  '49ers':['SF','#7a3538','#c8a96e'], Chiefs:['KC','#8c3b36','#d8b46a'],
+  Titans:['TEN','#355070','#9ab8d3'], Raiders:['LV','#2c3036','#b8bec7'],
+  Buccaneers:['TB','#783635','#b5afa8'], Falcons:['ATL','#2a2d32','#9e4747'],
+  Browns:['CLE','#5c3c2e','#c97b4b'], Ravens:['BAL','#3a3254','#b8a06a'],
+  Chargers:['LAC','#3b6d8c','#d4b85e'], Dolphins:['MIA','#346e73','#c87e5a'],
+  Cardinals:['ARI','#6e2e36','#e0ddd5'], Saints:['NO','#29292b','#c2aa76'],
+  Patriots:['NE','#28384c','#a84c4c'], Jets:['NYJ','#2e4d3e','#d6d9d2'],
+  Panthers:['CAR','#2d556e','#bfc5cc'], Steelers:['PIT','#2b2d30','#d1b254'],
+  Giants:['NYG','#1c3266','#d63939'], Lions:['DET','#006994','#d4dce6']
+};
+function logoBadge(name, lg) {
+  var d = TEAM_LOGOS[name] || [name.slice(0,3).toUpperCase(), '#2c333f', '#ece9e2'];
+  return '<span class="team-logo' + (lg ? ' team-logo-lg' : '') + '" style="background:' + d[1] + ';color:' + d[2] + '">' + d[0] + '</span>';
+}
+
+const GAMES = [
+  { id:'nyg-det', time:'HOY 7:15 PM MNF', away:'Giants', home:'Lions', venue:'Ford Field, Detroit', spread:'DET -6.5', total:51.5, awayProb:28, homeProb:72, awayProj:22.5, homeProj:29.0, edge:'DET -6.5 / Gibbs',
+    summary:'Monday Night Football (Semana 16): Giants (8-5-1, líder NFC Este) visita a Lions (11-3, ya clasificado a playoffs) en Ford Field. Transmisión por ESPN a las 7:15 PM CST.',
+    awayOut:['Revisar lista de inactivos 90 min antes'], awayQ:['Revisar estatus pre-partido'],
+    homeOut:['Thomas Harper (S - Tobillo)', 'Giovanni Manu (OL - Aquiles)', 'Blake Miller (T - Rodilla)'], homeQ:['Amon-Ra St. Brown (WR - Costillas)', 'Devin Cochran (OL - Rodilla)', 'Tyler Lacy (DL - Hombro)'],
+    pick:'Lions 9-1 en sus últimos 10 juegos y ventaja en casa con Jared Goff (3,740 yds) y Jahmyr Gibbs (1,470 yds, 19 TDs terrestres). Vigilar estatus final de Amon-Ra St. Brown.' },
+  { id:'jax-dal', time:'7:20 PM SNF', away:'Jaguars', home:'Cowboys', venue:'AT&T Stadium, Arlington', spread:'JAX -3.5', total:55.5, awayProb:61, homeProb:39, awayProj:29.5, homeProj:26.0, edge:'JAX -3.5 / Over 54.5',
+    summary:'Sunday Night Football: Jaguars (10-4) visita a Cowboys (5-9). Trevor Lawrence superó el protocolo de conmoción. Cowboys llega sin DaRon Bland (IR) ni Camden Brown (IR).',
+    awayOut:['LeQuint Allen Jr. (RB - Hombro)', 'Zach Durfee (DE - IR)', 'Cole Van Lanen (OT - IR)'], awayQ:['Travis Hunter (WR - Pulgar)', 'Daniel Faalele (G - Tobillo)'],
+    homeOut:['DaRon Bland (CB - IR)', 'Camden Brown (WR - IR)'], homeQ:['Tyler Goodson (RB)', 'Otito Ogbonnia (DT)'],
+    pick:'Jaguars -3.5 con ventaja clara en ritmo ofensivo y salud de la secundaria rival; condiciones de domo favorecen el Over.' },
+  { id:'sf-kc', time:'Q4 6:45 (9-13)', away:'49ers', home:'Chiefs', venue:'Arrowhead Stadium, Kansas City', spread:'KC -3.5', total:44.5, awayProb:41, homeProb:59, awayProj:20.5, homeProj:24.0, edge:'KC liderando 13-9',
+    summary:'En vivo Q4 6:45: Chiefs lidera 13-9. San Francisco sin Mike Evans (Aquiles), Deebo Samuel (hombro), Deommodore Lenoir (rodilla) e Isaac Guerendo (pectoral).',
+    awayOut:['Mike Evans (WR)', 'Deebo Samuel (WR)', 'Dominick Puni (G)', 'Deommodore Lenoir (CB)', 'Isaac Guerendo (RB)'], awayQ:['Dre Greenlaw (LB)'],
+    homeOut:['Felix Anudike-Uzomah (DE)', 'Omarr Norman-Lott (DT)'], homeQ:['Creed Humphrey (C)'],
+    pick:'Las bajas en receptores de SF se reflejan en el marcador cerrado del 4Q.' },
+  { id:'ten-lv', time:'Q4 10:00 (3-16)', away:'Titans', home:'Raiders', venue:'Allegiant Stadium, Las Vegas', spread:'LV -1.5', total:41.0, awayProb:47, homeProb:53, awayProj:19.8, homeProj:21.2, edge:'LV liderando 16-3',
+    summary:'En vivo Q4 10:00: Raiders domina 16-3 en Allegiant Stadium frente a unos Titans muy mermados.',
+    awayOut:['Carnell Tate (WR)', 'John Franklin-Myers (DL)', 'Truman Jones (DE)', 'James Williams (LB)', 'Tommy Townsend (P)'], awayQ:['Revisar inactivos'],
+    homeOut:['Sin bajas mayores reportadas'], homeQ:['Revisar estatus'],
+    pick:'Raiders controla el reloj en el último cuarto.' },
+  { id:'tb-atl', time:'12:00 PM FINAL', away:'Buccaneers', home:'Falcons', venue:'Mercedes-Benz Stadium, Atlanta', spread:'TB -2.5', total:42.5, awayProb:57, homeProb:43, awayProj:22.5, homeProj:20.0, edge:'Cerrado',
+    summary:'Atlanta confirmó a Daniel Jones como QB titular para la Semana 16, sin Bijan Robinson ni Drake London.',
+    awayOut:['Bucky Irving (RB)', 'Antoine Winfield Jr. (S)'], awayQ:['Revisar inactivos'],
+    homeOut:['Bijan Robinson (RB - Rodilla)', 'Drake London (WR - Conmoción)', 'Billy Bowman Jr. (DB - Corva)'], homeQ:['C.J. Henderson (CB - Tobillo)'],
+    pick:'Ventaja para Tampa Bay Buccaneers por las ausencias simultáneas de Bijan y Drake London.' },
+  { id:'cle-bal', time:'12:00 PM FINAL', away:'Browns', home:'Ravens', venue:'M&T Bank Stadium, Baltimore', spread:'BAL -6.5', total:41.5, awayProb:31, homeProb:69, awayProj:17.5, homeProj:24.0, edge:'Cerrado',
+    summary:'Baltimore controló el duelo en casa vigilando la salud de su secundaria.',
+    awayOut:['Mike Hall (DT - Conmoción)', 'Tyson Campbell (CB - Rodilla)'], awayQ:['Tytus Howard (OT)', 'Quincy Williams (LB)'],
+    homeOut:['Mike Green (OLB)', 'Nate Wiggins (CB)', 'Jaylinn Hawkins (S)'], homeQ:['Marlon Humphrey (CB)', 'Kyle Hamilton (S)'],
+    pick:'Baltimore mantiene ventaja clara en casa.' },
+  { id:'lac-mia', time:'12:00 PM FINAL', away:'Chargers', home:'Dolphins', venue:'Hard Rock Stadium, Miami', spread:'LAC -1.5', total:44.5, awayProb:54, homeProb:46, awayProj:23.0, homeProj:21.5, edge:'Cerrado',
+    summary:'Partido parejo en Miami donde las bajas de Jalen Reagor y Jonah Savaiinaea limitaron a Dolphins.',
+    awayOut:['Tre Harris (WR)', 'Isaiah World (OT)', 'Daiyan Henley (LB)'], awayQ:['Kimani Vidal (RB)', 'David Njoku (TE)'],
+    homeOut:['Jalen Reagor (WR)', 'Jonah Savaiinaea (G)', 'Zayne Anderson (S)'], homeQ:['Julius Brents (CB)'],
+    pick:'Ligera ventaja para LA Chargers.' },
+  { id:'ari-no', time:'12:00 PM FINAL', away:'Cardinals', home:'Saints', venue:'Caesars Superdome, Nueva Orleans', spread:'NO -2.5', total:39.5, awayProb:42, homeProb:58, awayProj:18.5, homeProj:21.0, edge:'Cerrado',
+    summary:'Kyler Murray YA NO es QB de Arizona. Cardinals suma múltiples bajas en IR (Minshew, Conner, Benson, Wilson) y Kedon Slovis OUT. Tyler Shough OUT en Saints.',
+    awayOut:['Kedon Slovis (QB)', 'Gardner Minshew (QB - IR)', 'James Conner (RB - IR)', 'Trey Benson (RB - IR)', 'Michael Wilson (WR - IR)'], awayQ:["Ke'Shawn Williams (WR)"],
+    homeOut:['Tyler Shough (QB)', 'Barion Brown (WR)', 'Anfernee Jennings (EDGE)', 'Martin Emerson (CB)'], homeQ:['Vernon Broughton (DL)'],
+    pick:'Bajas ofensivas severas en ambos lados.' },
+  { id:'ne-nyj', time:'12:00 PM FINAL', away:'Patriots', home:'Jets', venue:'MetLife Stadium, East Rutherford', spread:'NYJ -3.5', total:37.5, awayProb:38, homeProb:62, awayProj:17.0, homeProj:20.5, edge:'Cerrado',
+    summary:'New England sin Drake Maye (peroné) ni TreVeyon Henderson; Tommy DeVito titular ante Jets.',
+    awayOut:['Drake Maye (QB - Peroné)', 'TreVeyon Henderson (RB)', 'Reggie Gilliam (FB)'], awayQ:['Tommy DeVito (QB)', 'Rhamondre Stevenson (RB)', 'Christian Gonzalez (CB)'],
+    homeOut:['Anez Cooper (G)', 'Tyler Baron (DE)'], homeQ:['Dylan Parham (G)', 'Jeremy Ruckert (TE)'],
+    pick:'Jets con ventaja clara y juego de pocos puntos.' },
+  { id:'car-pit', time:'12:00 PM FINAL', away:'Panthers', home:'Steelers', venue:'Acrisure Stadium, Pittsburgh', spread:'PIT -6.5', total:40.5, awayProb:30, homeProb:70, awayProj:17.0, homeProj:23.5, edge:'Cerrado',
+    summary:'Roster oficial Steelers 2026: DK Metcalf (#4) y Michael Pittman Jr. (#11) son los WRs principales (George Pickens ya no está). Carolina sin Jaycee Horn ni Darren Waller.',
+    awayOut:['Darren Waller (TE - Rodilla)', 'Jaycee Horn (CB - IR)', 'Patrick Jones II (OLB)'], awayQ:['Jalen Coker (WR)', 'Ikem Ekwonu (OT - IR)'],
+    homeOut:['Mason Rudolph (QB - Corva)', 'Pat Freiermuth (TE - Rodilla/Corva)', 'Mason McCormick (G - IR)'], homeQ:['Sean Murphy-Bunting (CB)'],
+    pick:'La ausencia de Jaycee Horn facilitó el juego aéreo de Pittsburgh para DK Metcalf y Michael Pittman Jr.' }
+];
+
+const PROPS = [
+  { gameId:'nyg-det', player:'Jared Goff', team:'DET', pos:'QB', market:'Passing Yards', line:252.5, proj:264.0, side:'Over', odds:1.90, prob:57, ev:8.3, note:'Promedia 256.4 yds/juego en casa en Ford Field.' },
+  { gameId:'nyg-det', player:'Jahmyr Gibbs', team:'DET', pos:'RB', market:'Rushing Yards', line:92.5, proj:104.5, side:'Over', odds:1.91, prob:59, ev:12.7, note:'1,470 yds y 19 TDs terrestres; NYG permite 123.7 yds/juego por tierra.' },
+  { gameId:'nyg-det', player:'Malik Nabers', team:'NYG', pos:'WR', market:'Receiving Yards', line:72.5, proj:79.0, side:'Over', odds:1.90, prob:56, ev:6.4, note:'WR1 de Giants (1,011 yds) frente a defensiva de pase de DET (237.5 yds permitidas).' },
+  { gameId:'nyg-det', player:'Cam Skattebo', team:'NYG', pos:'RB', market:'Rushing Yards', line:56.5, proj:51.0, side:'Under', odds:1.88, prob:55, ev:3.4, note:'DET solo permite 91.5 yds terrestres por partido.' },
+  { gameId:'jax-dal', player:'Trevor Lawrence', team:'JAX', pos:'QB', market:'Passing Yards', line:244.5, proj:258.2, side:'Over', odds:1.90, prob:57, ev:8.3, note:'Alta médica confirmada; Cowboys sin DaRon Bland (IR).' },
+  { gameId:'jax-dal', player:'CeeDee Lamb', team:'DAL', pos:'WR', market:'Receiving Yards', line:82.5, proj:91.0, side:'Over', odds:1.90, prob:58, ev:10.2, note:'Tiroteo proyectado bajo techo en AT&T Stadium.' },
+  { gameId:'jax-dal', player:'Brian Thomas Jr.', team:'JAX', pos:'WR', market:'Receiving Yards', line:68.5, proj:75.5, side:'Over', odds:1.91, prob:56, ev:7.0, note:'Beneficiado por el regreso de Trevor Lawrence.' },
+  { gameId:'sf-kc', player:'Travis Kelce', team:'KC', pos:'TE', market:'Receptions', line:5.5, proj:6.3, side:'Over', odds:1.88, prob:59, ev:10.9, note:'SF sin Deommodore Lenoir.' },
+  { gameId:'sf-kc', player:'Brock Purdy', team:'SF', pos:'QB', market:'Passing Yards', line:228.5, proj:214.0, side:'Under', odds:1.90, prob:58, ev:10.2, note:'Sin Mike Evans ni Deebo Samuel.' },
+  { gameId:'sf-kc', player:'Christian McCaffrey', team:'SF', pos:'RB', market:'Receptions', line:4.5, proj:5.4, side:'Over', odds:1.85, prob:61, ev:12.9, note:'Absorbe targets extra por bajas de Evans, Samuel y Guerendo.' },
+  { gameId:'ten-lv', player:'Brock Bowers', team:'LV', pos:'TE', market:'Receiving Yards', line:68.5, proj:77.0, side:'Over', odds:1.88, prob:59, ev:10.9, note:'Titans sin LB James Williams ni DL Franklin-Myers.' },
+  { gameId:'ten-lv', player:'Ashton Jeanty', team:'LV', pos:'RB', market:'Rushing Yards', line:72.5, proj:79.4, side:'Over', odds:1.90, prob:56, ev:6.4, note:'Frente defensivo visitante mermado.' },
+  { gameId:'ten-lv', player:'Calvin Ridley', team:'TEN', pos:'WR', market:'Receiving Yards', line:58.5, proj:64.0, side:'Over', odds:1.92, prob:55, ev:5.6, note:'Sin Carnell Tate concentra cuota de pases.' },
+  { gameId:'tb-atl', player:'Daniel Jones', team:'ATL', pos:'QB', market:'Passing Yards', line:215.5, proj:204.0, side:'Under', odds:1.87, prob:56, ev:4.7, note:'Titular sin Bijan ni Drake London.' },
+  { gameId:'tb-atl', player:'Baker Mayfield', team:'TB', pos:'QB', market:'Passing Yards', line:242.5, proj:258.0, side:'Over', odds:1.90, prob:58, ev:10.2, note:'Secundaria ATL con Billy Bowman Jr. OUT.' },
+  { gameId:'tb-atl', player:'Tyler Allgeier', team:'ATL', pos:'RB', market:'Rushing Yards', line:58.5, proj:71.2, side:'Over', odds:1.88, prob:60, ev:12.8, note:'Rol principal por tierra ante baja de Bijan.' },
+  { gameId:'cle-bal', player:'Mark Andrews', team:'BAL', pos:'TE', market:'Receiving Yards', line:48.5, proj:56.0, side:'Over', odds:1.91, prob:57, ev:8.9, note:'Matchup estable sin Nate Wiggins.' },
+  { gameId:'cle-bal', player:'Lamar Jackson', team:'BAL', pos:'QB', market:'Rushing Yards', line:54.5, proj:61.8, side:'Over', odds:1.87, prob:56, ev:4.7, note:'CLE sin DT Mike Hall.' },
+  { gameId:'cle-bal', player:'Harold Fannin Jr.', team:'CLE', pos:'TE', market:'Receptions', line:3.5, proj:4.1, side:'Over', odds:1.95, prob:55, ev:7.3, note:'Opción de pase corto ante presión.' },
+  { gameId:'lac-mia', player:'Justin Herbert', team:'LAC', pos:'QB', market:'Passing Yards', line:248.5, proj:262.4, side:'Over', odds:1.90, prob:58, ev:10.2, note:'Secundaria MIA sin Zayne Anderson.' },
+  { gameId:'lac-mia', player:'Ladd McConkey', team:'LAC', pos:'WR', market:'Receiving Yards', line:64.5, proj:72.0, side:'Over', odds:1.88, prob:57, ev:7.2, note:'Mayor volumen tras baja de Tre Harris.' },
+  { gameId:'lac-mia', player:"De'Von Achane", team:'MIA', pos:'RB', market:'Receptions', line:4.5, proj:5.3, side:'Over', odds:1.92, prob:56, ev:7.5, note:'Sin Jalen Reagor aumenta juego corto.' },
+  { gameId:'ari-no', player:'Trey McBride', team:'ARI', pos:'TE', market:'Receptions', line:5.5, proj:6.4, side:'Over', odds:1.85, prob:59, ev:9.1, note:'Objetivo principal de válvula de escape.' },
+  { gameId:'ari-no', player:'Marvin Harrison Jr.', team:'ARI', pos:'WR', market:'Receiving Yards', line:62.5, proj:55.0, side:'Under', odds:1.90, prob:57, ev:8.3, note:'Riesgo de volumen aéreo por crisis QBs.' },
+  { gameId:'ari-no', player:'Alvin Kamara', team:'NO', pos:'RB', market:'Rushing + Receiving', line:88.5, proj:96.4, side:'Over', odds:1.88, prob:56, ev:5.3, note:'Saints apoyados en su RB estrella.' },
+  { gameId:'ne-nyj', player:'Tommy DeVito', team:'NE', pos:'QB', market:'Passing Yards', line:178.5, proj:165.0, side:'Under', odds:1.90, prob:59, ev:12.1, note:'Titular por lesión de Drake Maye.' },
+  { gameId:'ne-nyj', player:'Garrett Wilson', team:'NYJ', pos:'WR', market:'Receiving Yards', line:68.5, proj:74.5, side:'Over', odds:1.90, prob:56, ev:6.4, note:'Christian Gonzalez cuestionable.' },
+  { gameId:'ne-nyj', player:'Breece Hall', team:'NYJ', pos:'RB', market:'Rushing Yards', line:69.5, proj:77.2, side:'Over', odds:1.87, prob:58, ev:8.5, note:'Guion favorable en MetLife.' },
+  { gameId:'car-pit', player:'DK Metcalf', team:'PIT', pos:'WR', market:'Receiving Yards', line:69.5, proj:79.0, side:'Over', odds:1.91, prob:60, ev:14.6, note:'WR1 real de Steelers; Jaycee Horn IR.' },
+  { gameId:'car-pit', player:'Michael Pittman Jr.', team:'PIT', pos:'WR', market:'Receptions', line:4.5, proj:5.3, side:'Over', odds:1.88, prob:57, ev:7.2, note:'Absorbe targets sin Pat Freiermuth.' },
+  { gameId:'car-pit', player:'Jaylen Warren', team:'PIT', pos:'RB', market:'Rushing Yards', line:58.5, proj:65.2, side:'Over', odds:1.88, prob:57, ev:7.2, note:'Control de reloj en Acrisure.' }
+];
+
+let parlay = [];
+let currentGame = GAMES[0];
+    renderLiveTab();
+
+function showTab(name, btn) {
+  document.querySelectorAll('main > section').forEach(function(s) { s.classList.add('hidden'); });
+  var target = document.getElementById('tab-' + name);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  if (name === 'game') renderGameView();
+  if (name === 'live') renderLiveTab();
+  try { window.scrollTo(0, 0); } catch(err) {}
+}
+
+function openGame(gameId) {
+  var sel = document.getElementById('game-select');
+  if (sel) sel.value = gameId;
+  var navButtons = document.querySelectorAll('nav button');
+  showTab('game', navButtons[1] || null);
+}
+window.openGame = openGame;
+window.showTab = showTab;
+
+// Event delegation fallback so clicking anywhere on a row ALWAYS opens the game
+document.addEventListener('click', function(e) {
+  var el = e.target;
+  while (el && el !== document) {
+    if (el.tagName === 'BUTTON' || el.tagName === 'A') return;
+    if (el.getAttribute && el.getAttribute('data-game-id')) {
+      openGame(el.getAttribute('data-game-id'));
+      return;
+    }
+    el = el.parentNode;
+  }
+});
+
+function renderGameView() {
+  const id = document.getElementById('game-select').value;
+  currentGame = GAMES.find(g => g.id === id) || GAMES[0];
+  document.getElementById('gv-title').innerHTML = '<span class="team-chip">' + logoBadge(currentGame.away, true) + '<span>' + currentGame.away + '</span></span> <span style="color:var(--muted);font-weight:400;margin:0 6px;">@</span> <span class="team-chip">' + logoBadge(currentGame.home, true) + '<span>' + currentGame.home + '</span></span>';
+  document.getElementById('gv-meta').textContent = currentGame.time + ' • ' + currentGame.venue;
+  document.getElementById('gv-summary').textContent = currentGame.summary;
+  document.getElementById('gv-pick').innerHTML = '<strong>Conclusión del modelo:</strong><br>' + currentGame.pick + '<br><br><strong>Línea de referencia:</strong> ' + currentGame.spread + ' | Total ' + currentGame.total + '<br><strong>Proyección base:</strong> ' + currentGame.away + ' ' + currentGame.awayProj + ' – ' + currentGame.home + ' ' + currentGame.homeProj;
+
+  document.getElementById('gv-injuries').innerHTML =
+    '<div class="injury-col"><div style="font-weight:700;margin-bottom:6px">' + currentGame.away + ' (Visitante)</div><div style="margin-bottom:6px"><span class="pill pill-out">OUT / IR</span><br>' + currentGame.awayOut.join('<br>') + '</div><div><span class="pill pill-q">CUESTIONABLES</span><br>' + currentGame.awayQ.join('<br>') + '</div></div>' +
+    '<div class="injury-col"><div style="font-weight:700;margin-bottom:6px">' + currentGame.home + ' (Local)</div><div style="margin-bottom:6px"><span class="pill pill-out">OUT / IR</span><br>' + currentGame.homeOut.join('<br>') + '</div><div><span class="pill pill-q">CUESTIONABLES</span><br>' + currentGame.homeQ.join('<br>') + '</div></div>';
+
+  const pGrid = document.getElementById('gv-props');
+  pGrid.innerHTML = '';
+  PROPS.filter(p => p.gameId === currentGame.id).forEach(p => pGrid.appendChild(makePropCard(p)));
+  runMonteCarlo();
+  initMarketCalcForGame();
+  renderGameSGP(currentGame.id);
+}
+
+function makePropCard(p) {
+  const div = document.createElement('div');
+  div.className = 'prop-card';
+  const btn = document.createElement('button');
+  btn.className = 'btn-outline';
+  btn.textContent = '+ Parlay';
+  btn.onclick = () => addParlay(p);
+
+  div.innerHTML =
+    '<h4><span>' + p.player + ' (' + p.pos + ' • ' + p.team + ')</span><span class="pill pill-ev">+' + p.ev.toFixed(1) + '% EV</span></h4>' +
+    '<div style="font-size:.82rem"><strong>' + p.side + ' ' + p.line + ' ' + p.market + '</strong> — Proy: <span style="color:var(--accent)">' + p.proj + '</span></div>' +
+    '<p>' + p.note + '</p>' +
+    '<div class="prop-footer" style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px"><span style="font-size:.78rem;color:var(--muted)">Prob: <strong>' + p.prob + '%</strong> | Cuota: <strong>' + p.odds.toFixed(2) + '</strong></span></div>';
+  div.querySelector('.prop-footer').appendChild(btn);
+  return div;
+}
+
+function renderAllProps() {
+  const q = document.getElementById('prop-search').value.toLowerCase();
+  const pos = document.getElementById('prop-pos').value;
+  const grid = document.getElementById('all-props-grid');
+  grid.innerHTML = '';
+  PROPS.filter(p => (pos === 'ALL' || p.pos === pos) && (!q || p.player.toLowerCase().includes(q) || p.team.toLowerCase().includes(q) || p.market.toLowerCase().includes(q)))
+       .forEach(p => grid.appendChild(makePropCard(p)));
+}
+
+function runMonteCarlo() {
+  const wind = document.getElementById('wf-wind').checked;
+  const neutral = document.getElementById('wf-neutral').checked;
+  const extraAway = document.getElementById('wf-away-qb').checked;
+  let aMean = currentGame.awayProj - (wind ? 2.5 : 0) - (extraAway ? 3.5 : 0) + (neutral ? 1.2 : 0);
+  let hMean = currentGame.homeProj - (wind ? 2.5 : 0) - (neutral ? 1.2 : 0);
+  let awayWins = 0, homeWins = 0;
+  const bins = new Array(20).fill(0);
+  const N = 10000;
+  for (let i = 0; i < N; i++) {
+    const r1 = (Math.random() + Math.random() + Math.random() - 1.5) * 14;
+    const r2 = (Math.random() + Math.random() + Math.random() - 1.5) * 14;
+    const as = Math.max(0, Math.round(aMean + r1));
+    const hs = Math.max(0, Math.round(hMean + r2));
+    if (hs > as) homeWins++; else if (as > hs) awayWins++; else homeWins += 0.5;
+    const idx = Math.min(19, Math.max(0, Math.floor((hs - as + 20) / 2)));
+    bins[idx]++;
+  }
+  const hwPct = ((homeWins / N) * 100).toFixed(1);
+  const awPct = (100 - hwPct).toFixed(1);
+  document.getElementById('mc-result').textContent = currentGame.away + ' ' + awPct + '% | ' + currentGame.home + ' ' + hwPct + '%';
+  const c = document.getElementById('mc-canvas');
+  if (!c || !c.getContext) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const maxB = Math.max(...bins);
+  const bw = c.width / bins.length;
+  bins.forEach((b, i) => {
+    const h = (b / maxB) * (c.height - 34);
+    ctx.fillStyle = i >= 10 ? '#34d399' : '#38bdf8';
+    ctx.fillRect(i * bw + 3, c.height - 20 - h, bw - 6, h);
+  });
+  ctx.fillStyle = '#8b98b1'; ctx.font = '11px sans-serif';
+  ctx.fillText('← Gana ' + currentGame.away, 10, 16);
+  ctx.fillText('Gana ' + currentGame.home + ' →', c.width - 125, 16);
+  ctx.fillText('-20', 8, c.height - 5); ctx.fillText('0', c.width / 2 - 4, c.height - 5); ctx.fillText('+20', c.width - 28, c.height - 5);
+}
+
+function addParlay(p) {
+  if (parlay.some(x => x.player === p.player && x.market === p.market)) return;
+  parlay.push(p); renderParlay();
+}
+function clearParlay() { parlay = []; renderParlay(); }
+
+function renderParlay() {
+  const list = document.getElementById('parlay-list');
+  const sum = document.getElementById('parlay-summary');
+  if (parlay.length === 0) {
+    list.textContent = 'Agrega props desde "Análisis de Partido" o "Props & Matchups".';
+    sum.innerHTML = 'Sin selecciones en el parlay.'; return;
+  }
+  list.innerHTML = parlay.map((p, i) => '<div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>' + (i+1) + '. ' + p.player + ' (' + p.team + ')</strong> — ' + p.side + ' ' + p.line + ' ' + p.market + ' @ ' + p.odds.toFixed(2) + '</div>').join('');
+  let combinedOdds = 1, combinedProb = 1;
+  parlay.forEach(p => { combinedOdds *= p.odds; combinedProb *= (p.prob / 100); });
+  const sameGame = new Set(parlay.map(p => p.gameId)).size < parlay.length;
+  sum.innerHTML = '<strong>Cuota combinada estimada:</strong> ' + combinedOdds.toFixed(2) + '<br><strong>Probabilidad conjunta (independiente):</strong> ' + (combinedProb * 100).toFixed(2) + '%<br><strong>Alerta de correlación:</strong> ' + (sameGame ? '<span style="color:var(--amber)">Selecciones del mismo partido (SGP). Ajusta stake.</span>' : '<span style="color:var(--accent)">Selecciones independientes.</span>');
+}
+
+function calcKelly() {
+  const bank = parseFloat(document.getElementById('k-bank').value) || 0;
+  const odds = parseFloat(document.getElementById('k-odds').value) || 1;
+  const p = (parseFloat(document.getElementById('k-prob').value) || 0) / 100;
+  const frac = parseFloat(document.getElementById('k-frac').value) || 0.25;
+  const q = 1 - p, b = odds - 1;
+  const fullK = b > 0 ? ((b * p - q) / b) : 0;
+  const recK = Math.max(0, fullK * frac);
+  const stake = bank * recK;
+  const ev = ((p * b) - q) * 100;
+  document.getElementById('kelly-out').innerHTML = '<strong>Valor Esperado (EV):</strong> <span style="color:' + (ev > 0 ? 'var(--accent)' : 'var(--red)') + '">' + ev.toFixed(2) + '%</span><br><strong>Kelly Completo:</strong> ' + (Math.max(0, fullK) * 100).toFixed(2) + '% del bankroll<br><strong>Stake recomendado (' + frac + 'x Kelly):</strong> <span style="color:var(--accent);font-size:1.1rem;font-weight:800">$' + stake.toFixed(2) + ' MXN</span> (' + (recK * 100).toFixed(2) + '%)';
+}
+
+
+function parseOddsToDecimal(val) {
+  if (val === null || val === undefined) return null;
+  var s = String(val).trim();
+  if (!s) return null;
+  var n = parseFloat(s);
+  if (isNaN(n)) return null;
+  if (s.charAt(0) === '+' || s.charAt(0) === '-' || Math.abs(n) >= 100) {
+    if (n >= 100) return 1 + (n / 100);
+    if (n <= -100) return 1 + (100 / Math.abs(n));
+    return null;
+  }
+  return n > 1.01 ? n : null;
+}
+
+function getSpreadNumber(spreadStr, awayName) {
+  var m = String(spreadStr || '').match(/(-?\d+(?:\.\d+)?)/);
+  if (!m) return -3.5;
+  var num = parseFloat(m[1]);
+  // If spread string starts with home team abbreviation (not away), flip sign
+  var awayPrefix = awayName.slice(0, 3).toUpperCase();
+  var strUp = String(spreadStr).toUpperCase();
+  if (strUp.indexOf('DAL') === 0 || strUp.indexOf('KC') === 0 || strUp.indexOf('LV') === 0 ||
+      strUp.indexOf('BAL') === 0 || strUp.indexOf('NO') === 0 || strUp.indexOf('NYJ') === 0 ||
+      strUp.indexOf('PIT') === 0 || strUp.indexOf('DET') === 0) {
+    return Math.abs(num);
+  }
+  return num;
+}
+
+function initMarketCalcForGame() {
+  if (!currentGame) return;
+  document.getElementById('lbl-ml-away').textContent = 'ML ' + currentGame.away;
+  document.getElementById('lbl-ml-home').textContent = 'ML ' + currentGame.home;
+  document.getElementById('lbl-spread-line').textContent = 'Spread (' + currentGame.away + ')';
+  document.getElementById('lbl-spread-away').textContent = 'Cuota ' + currentGame.away + ' Spread';
+  document.getElementById('lbl-spread-home').textContent = 'Cuota ' + currentGame.home + ' Spread';
+
+  // Sensible default fair-ish decimal odds derived from model prob
+  var ap = currentGame.awayProb / 100;
+  var hp = currentGame.homeProb / 100;
+  document.getElementById('in-ml-away').value = (1 / Math.max(0.05, ap) * 0.96).toFixed(2);
+  document.getElementById('in-ml-home').value = (1 / Math.max(0.05, hp) * 0.96).toFixed(2);
+  document.getElementById('in-spread-line').value = getSpreadNumber(currentGame.spread, currentGame.away);
+  document.getElementById('in-spread-away').value = '1.91';
+  document.getElementById('in-spread-home').value = '1.91';
+  document.getElementById('in-total-line').value = currentGame.total;
+  document.getElementById('in-over-odds').value = '1.91';
+  document.getElementById('in-under-odds').value = '1.91';
+
+  // Render editable prop odds inputs for this game
+  var wrap = document.getElementById('in-props-odds');
+  wrap.innerHTML = '';
+  PROPS.filter(function(p) { return p.gameId === currentGame.id; }).forEach(function(p, idx) {
+    var box = document.createElement('div');
+    box.style.cssText = 'display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--border);padding:5px 8px;border-radius:8px;font-size:.78rem;';
+    var lbl = document.createElement('span');
+    lbl.textContent = p.player + ' (' + p.side + ' ' + p.line + '):';
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'prop-odds-input';
+    inp.id = 'in-prop-odds-' + idx;
+    inp.value = p.odds.toFixed(2);
+    inp.oninput = calcMarketEdges;
+    box.appendChild(lbl);
+    box.appendChild(inp);
+    wrap.appendChild(box);
+  });
+
+  calcMarketEdges();
+}
+
+function normalCdf(z) {
+  var t = 1 / (1 + 0.2316419 * Math.abs(z));
+  var d = 0.3989423 * Math.exp(-z * z / 2);
+  var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+
+function calcMarketEdges() {
+  if (!currentGame) return;
+  var wind = document.getElementById('wf-wind') && document.getElementById('wf-wind').checked;
+  var neutral = document.getElementById('wf-neutral') && document.getElementById('wf-neutral').checked;
+  var extraAway = document.getElementById('wf-away-qb') && document.getElementById('wf-away-qb').checked;
+
+  var aMean = currentGame.awayProj - (wind ? 2.5 : 0) - (extraAway ? 3.5 : 0) + (neutral ? 1.2 : 0);
+  var hMean = currentGame.homeProj - (wind ? 2.5 : 0) - (neutral ? 1.2 : 0);
+  var diffMean = aMean - hMean; // positive means away leads
+  var totalMean = aMean + hMean;
+
+  var candidates = [];
+  function pushCandidate(name, oddsStr, modelProb) {
+    var dec = parseOddsToDecimal(oddsStr);
+    if (!dec) return;
+    var imp = 1 / dec;
+    var ev = (modelProb * dec - 1) * 100;
+    var edge = (modelProb - imp) * 100;
+    var b = dec - 1;
+    var fullK = b > 0 ? ((b * modelProb - (1 - modelProb)) / b) : 0;
+    var qK = Math.max(0, fullK * 0.25) * 100;
+    candidates.push({ name: name, dec: dec, imp: imp * 100, prob: modelProb * 100, edge: edge, ev: ev, qK: qK });
+  }
+
+  // ML probabilities from normal approx of margin (std ~ 13.5)
+  var pAwayML = normalCdf(diffMean / 13.5);
+  var pHomeML = 1 - pAwayML;
+  pushCandidate(currentGame.away + ' ML', document.getElementById('in-ml-away').value, pAwayML);
+  pushCandidate(currentGame.home + ' ML', document.getElementById('in-ml-home').value, pHomeML);
+
+  // Spread probabilities
+  var spLine = parseFloat(document.getElementById('in-spread-line').value);
+  if (!isNaN(spLine)) {
+    var pAwaySp = normalCdf((diffMean + spLine) / 13.5);
+    var pHomeSp = 1 - pAwaySp;
+    var spStrA = (spLine > 0 ? '+' : '') + spLine;
+    var spStrH = (-spLine > 0 ? '+' : '') + (-spLine);
+    pushCandidate(currentGame.away + ' ' + spStrA, document.getElementById('in-spread-away').value, pAwaySp);
+    pushCandidate(currentGame.home + ' ' + spStrH, document.getElementById('in-spread-home').value, pHomeSp);
+  }
+
+  // Total (O/U) probabilities (std ~ 13.0)
+  var tLine = parseFloat(document.getElementById('in-total-line').value);
+  if (!isNaN(tLine)) {
+    var pOver = normalCdf((totalMean - tLine) / 13.0);
+    var pUnder = 1 - pOver;
+    pushCandidate('Over ' + tLine + ' pts', document.getElementById('in-over-odds').value, pOver);
+    pushCandidate('Under ' + tLine + ' pts', document.getElementById('in-under-odds').value, pUnder);
+  }
+
+  // Active props for this game
+  PROPS.filter(function(p) { return p.gameId === currentGame.id; }).forEach(function(p, idx) {
+    var inp = document.getElementById('in-prop-odds-' + idx);
+    var val = inp ? inp.value : p.odds;
+    pushCandidate(p.player + ' — ' + p.side + ' ' + p.line + ' ' + p.market, val, p.prob / 100);
+  });
+
+  candidates.sort(function(a, b) { return b.ev - a.ev; });
+
+  var banner = document.getElementById('best-opportunity-banner');
+  var tbody = document.getElementById('market-edges-tbody');
+  tbody.innerHTML = '';
+
+  if (candidates.length === 0) {
+    banner.textContent = 'Agrega al menos una cuota válida (decimal ej. 1.91 o americana ej. -110).';
+    return;
+  }
+
+  var best = candidates[0];
+  if (best.ev > 0) {
+    banner.innerHTML = '🏆 <strong>MEJOR OPORTUNIDAD DE MERCADO:</strong> <span class="ev-pos">' + best.name + '</span> @ <strong>' + best.dec.toFixed(2) + '</strong> &nbsp;|&nbsp; EV: <span class="ev-pos">+' + best.ev.toFixed(2) + '%</span> &nbsp;|&nbsp; Edge: <strong>+' + best.edge.toFixed(1) + '%</strong> &nbsp;|&nbsp; Stake sugerido (1/4 Kelly): <strong>' + best.qK.toFixed(2) + '% del bankroll</strong>';
+  } else {
+    banner.innerHTML = '⚠️ <strong>Sin valor positivo (+EV) con estas cuotas.</strong> La menos castigada es <strong>' + best.name + '</strong> (EV: <span class="ev-neg">' + best.ev.toFixed(2) + '%</span>). Conviene pasar o buscar mejor línea.';
+  }
+
+  candidates.forEach(function(c, i) {
+    var tr = document.createElement('tr');
+    if (i === 0 && c.ev > 0) tr.className = 'edge-row-best';
+    var evClass = c.ev > 0 ? 'ev-pos' : 'ev-neg';
+    tr.innerHTML =
+      '<td><strong>#' + (i + 1) + '</strong></td>' +
+      '<td>' + c.name + '</td>' +
+      '<td>' + c.dec.toFixed(2) + '</td>' +
+      '<td>' + c.imp.toFixed(1) + '%</td>' +
+      '<td>' + c.prob.toFixed(1) + '%</td>' +
+      '<td>' + (c.edge >= 0 ? '+' : '') + c.edge.toFixed(1) + '%</td>' +
+      '<td class="' + evClass + '">' + (c.ev >= 0 ? '+' : '') + c.ev.toFixed(2) + '%</td>' +
+      '<td>' + (c.qK > 0 ? c.qK.toFixed(2) + '%' : '—') + '</td>';
+    tbody.appendChild(tr);
+  });
+}
+window.calcMarketEdges = calcMarketEdges;
+
+
+const SGP_BUILDERS = [
+  {
+    gameId: 'nyg-det',
+    title: 'Giants @ Lions (MNF)',
+    script: 'Tiroteo en domo con dominio terrestre de Detroit',
+    americanOdds: '+1180',
+    decOdds: '12.80',
+    legs: [
+      { cat: 'Spread', text: 'Lions -6.5' },
+      { cat: 'Total', text: 'Over 49.5 puntos totales' },
+      { cat: 'QB', text: 'Jared Goff Over 254.5 yardas por pase' },
+      { cat: 'RB / TD', text: 'Jahmyr Gibbs Over 92.5 yds tierra + Anota TD' },
+      { cat: 'WR', text: 'Malik Nabers Over 72.5 yardas por recepción' },
+      { cat: 'FG', text: 'Over 2.5 goles de campo en el partido' }
+    ],
+    rationale: 'Ford Field bajo techo impulsa el ritmo aéreo de Goff y Nabers, mientras Gibbs capitaliza la fragilidad terrestre de NYG (123.7 yds/juego permitidas).'
+  },
+  {
+    gameId: 'jax-dal',
+    title: 'Jaguars @ Cowboys (SNF)',
+    script: 'Partido abierto de muchos puntos en AT&T Stadium',
+    americanOdds: '+1250',
+    decOdds: '13.50',
+    legs: [
+      { cat: 'Spread', text: 'Jaguars -3.5' },
+      { cat: 'Total', text: 'Over 53.5 puntos totales' },
+      { cat: 'QB', text: 'Trevor Lawrence Over 249.5 yds pase y 2+ TD' },
+      { cat: 'WR', text: 'CeeDee Lamb Over 82.5 yardas por recepción' },
+      { cat: 'WR', text: 'Brian Thomas Jr. Over 68.5 yardas por recepción' },
+      { cat: 'FG', text: 'Over 3.5 goles de campo combinados' }
+    ],
+    rationale: 'Lawrence recién salido de protocolo contra secundaria de Cowboys sin DaRon Bland (IR); ambos ataques producen yardas rápidas bajo techo.'
+  },
+  {
+    gameId: 'sf-kc',
+    title: '49ers @ Chiefs',
+    script: 'Duelo táctico cerrado con juego corto y pases a TE/RB',
+    americanOdds: '+1120',
+    decOdds: '12.20',
+    legs: [
+      { cat: 'ML', text: 'Chiefs gana (Moneyline)' },
+      { cat: 'Total', text: 'Under 44.5 puntos totales' },
+      { cat: 'QB', text: 'Brock Purdy Under 228.5 yardas por pase' },
+      { cat: 'TE', text: 'Travis Kelce Over 5.5 recepciones' },
+      { cat: 'RB', text: 'Christian McCaffrey Over 4.5 recepciones' },
+      { cat: 'FG', text: 'Over 3.5 goles de campo en el partido' }
+    ],
+    rationale: 'Sin Mike Evans ni Deebo Samuel, SF depende de McCaffrey en pases cortos; las defensivas fuerzan series largas que terminan en goles de campo.'
+  },
+  {
+    gameId: 'ten-lv',
+    title: 'Titans @ Raiders',
+    script: 'Control total del reloj y ataque terrestre de Las Vegas',
+    americanOdds: '+1090',
+    decOdds: '11.90',
+    legs: [
+      { cat: 'Spread', text: 'Raiders -3.5' },
+      { cat: 'Total', text: 'Under 41.5 puntos totales' },
+      { cat: 'RB', text: 'Ashton Jeanty Over 72.5 yds tierra + Anota TD' },
+      { cat: 'TE', text: 'Brock Bowers Over 68.5 yardas por recepción' },
+      { cat: 'WR', text: 'Calvin Ridley Over 58.5 yardas por recepción' },
+      { cat: 'FG', text: 'Over 2.5 goles de campo en el partido' }
+    ],
+    rationale: 'Titans llega muy mermado en defensiva; Raiders puede mover cadenas con Bowers y sellar el juego por tierra con Jeanty.'
+  },
+  {
+    gameId: 'tb-atl',
+    title: 'Buccaneers @ Falcons',
+    script: 'Baker ataca por aire y Allgeier carga el volumen en Atlanta',
+    americanOdds: '+1150',
+    decOdds: '12.50',
+    legs: [
+      { cat: 'Spread', text: 'Buccaneers -2.5' },
+      { cat: 'Total', text: 'Over 41.5 puntos totales' },
+      { cat: 'QB', text: 'Baker Mayfield Over 242.5 yardas por pase' },
+      { cat: 'QB', text: 'Daniel Jones Under 215.5 yardas por pase' },
+      { cat: 'RB', text: 'Tyler Allgeier Over 58.5 yds tierra + Anota TD' },
+      { cat: 'FG', text: 'Over 2.5 goles de campo combinados' }
+    ],
+    rationale: 'Las bajas simultáneas de Bijan Robinson y Drake London concentran el ataque terrestre de ATL en Allgeier y limitan el techo aéreo de Daniel Jones.'
+  },
+  {
+    gameId: 'cle-bal',
+    title: 'Browns @ Ravens',
+    script: 'Dominio físico de Baltimore con piernas de Lamar',
+    americanOdds: '+1060',
+    decOdds: '11.60',
+    legs: [
+      { cat: 'Spread', text: 'Ravens -6.5' },
+      { cat: 'Total', text: 'Over 40.5 puntos totales' },
+      { cat: 'QB', text: 'Lamar Jackson Over 54.5 yardas por tierra' },
+      { cat: 'TE', text: 'Mark Andrews Over 48.5 yds rec + Anota TD' },
+      { cat: 'TE', text: 'Harold Fannin Jr. Over 3.5 recepciones' },
+      { cat: 'FG', text: 'Over 2.5 goles de campo en el partido' }
+    ],
+    rationale: 'Baltimore impone condiciones en M&T Bank Stadium atacando la baja de DT Mike Hall en Cleveland.'
+  },
+  {
+    gameId: 'lac-mia',
+    title: 'Chargers @ Dolphins',
+    script: 'Intercambio aéreo con Herbert y válvulas cortas en Miami',
+    americanOdds: '+1210',
+    decOdds: '13.10',
+    legs: [
+      { cat: 'ML', text: 'Chargers gana (Moneyline)' },
+      { cat: 'Total', text: 'Over 44.5 puntos totales' },
+      { cat: 'QB', text: 'Justin Herbert Over 248.5 yardas por pase' },
+      { cat: 'WR', text: 'Ladd McConkey Over 64.5 yardas por recepción' },
+      { cat: 'RB', text: "De'Von Achane Over 4.5 recepciones + TD" },
+      { cat: 'FG', text: 'Over 2.5 goles de campo en el partido' }
+    ],
+    rationale: 'Partido parejo donde las bajas en secundaria de Miami abren espacio para Herbert y McConkey.'
+  },
+  {
+    gameId: 'ari-no',
+    title: 'Cardinals @ Saints',
+    script: 'Juego trabado, defensivo y de muchos goles de campo',
+    americanOdds: '+1140',
+    decOdds: '12.40',
+    legs: [
+      { cat: 'Spread', text: 'Saints -2.5' },
+      { cat: 'Total', text: 'Under 39.5 puntos totales' },
+      { cat: 'RB', text: 'Alvin Kamara Over 88.5 yds totales (R+R)' },
+      { cat: 'TE', text: 'Trey McBride Over 5.5 recepciones' },
+      { cat: 'WR', text: 'Marvin Harrison Jr. Under 62.5 yds rec' },
+      { cat: 'FG', text: 'Over 3.5 goles de campo combinados' }
+    ],
+    rationale: 'Crisis de mariscales en ambos lados; Saints descarga en Kamara y Cardinals busca pases rápidos a McBride.'
+  },
+  {
+    gameId: 'ne-nyj',
+    title: 'Patriots @ Jets',
+    script: 'Asfixia defensiva de Jets en casa y ofensiva controlada',
+    americanOdds: '+1080',
+    decOdds: '11.80',
+    legs: [
+      { cat: 'Spread', text: 'Jets -3.5' },
+      { cat: 'Total', text: 'Under 37.5 puntos totales' },
+      { cat: 'QB', text: 'Tommy DeVito Under 178.5 yardas por pase' },
+      { cat: 'RB', text: 'Breece Hall Over 69.5 yds tierra + Anota TD' },
+      { cat: 'WR', text: 'Garrett Wilson Over 68.5 yardas por recepción' },
+      { cat: 'FG', text: 'Over 2.5 goles de campo en el partido' }
+    ],
+    rationale: 'Sin Drake Maye, la ofensiva de Patriots sufre para sostener series largas en MetLife Stadium.'
+  },
+  {
+    gameId: 'car-pit',
+    title: 'Panthers @ Steelers',
+    script: 'Pittsburgh controla en casa con DK Metcalf y Jaylen Warren',
+    americanOdds: '+1190',
+    decOdds: '12.90',
+    legs: [
+      { cat: 'Spread', text: 'Steelers -6.5' },
+      { cat: 'Total', text: 'Under 41.5 puntos totales' },
+      { cat: 'WR', text: 'DK Metcalf Over 69.5 yds rec + Anota TD' },
+      { cat: 'WR', text: 'Michael Pittman Jr. Over 4.5 recepciones' },
+      { cat: 'RB', text: 'Jaylen Warren Over 58.5 yardas por tierra' },
+      { cat: 'FG', text: 'Over 2.5 goles de campo en el partido' }
+    ],
+    rationale: 'Sin Jaycee Horn (IR) en Carolina, Metcalf y Pittman Jr. tienen ventaja clara en el juego aéreo de Pittsburgh.'
+  }
+];
+
+function buildSGPCard(sgp) {
+  var game = GAMES.find(function(g) { return g.id === sgp.gameId; });
+  var logos = game ? (logoBadge(game.away, false) + logoBadge(game.home, false)) : '';
+  var legsHtml = sgp.legs.map(function(l) {
+    return '<li><span>' + l.text + '</span><span class="sgp-leg-cat">' + l.cat + '</span></li>';
+  }).join('');
+  return '<div class="sgp-card">' +
+    '<div class="sgp-header">' +
+      '<div style="display:flex;align-items:center;gap:8px;">' + logos +
+        '<div><div style="font-weight:800;font-size:.95rem;">' + sgp.title + '</div>' +
+        '<div style="font-size:.74rem;color:var(--muted);">' + sgp.script + '</div></div>' +
+      '</div>' +
+      '<span class="sgp-odds-badge">' + sgp.americanOdds + ' (' + sgp.decOdds + ')</span>' +
+    '</div>' +
+    '<ul class="sgp-legs">' + legsHtml + '</ul>' +
+    '<div class="sgp-footer">' +
+      '<span style="flex:1;line-height:1.4;">' + sgp.rationale + '</span>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderAllSGPs() {
+  var filter = document.getElementById('sgp-filter') ? document.getElementById('sgp-filter').value : 'ALL';
+  var grid = document.getElementById('all-sgp-grid');
+  if (!grid) return;
+  var list = filter === 'ALL' ? SGP_BUILDERS : SGP_BUILDERS.filter(function(s) { return s.gameId === filter; });
+  grid.innerHTML = list.map(buildSGPCard).join('');
+}
+
+function renderGameSGP(gameId) {
+  var box = document.getElementById('gv-sgp-container');
+  if (!box) return;
+  var sgp = SGP_BUILDERS.find(function(s) { return s.gameId === gameId; });
+  box.innerHTML = sgp ? buildSGPCard(sgp) : '<p style="color:var(--muted)">Sin SGP disponible.</p>';
+}
+
+
+
+function renderLiveTab() {
+  var grid = document.getElementById('live-ai-grid');
+  var countBadge = document.getElementById('live-tab-count');
+  if (!grid) return;
+
+  var liveOrActive = GAMES.filter(function(g) {
+    var t = String(g.time || '').toUpperCase();
+    return t.indexOf('Q') !== -1 || t.indexOf('LIVE') !== -1 || t.indexOf('EN VIVO') !== -1 || t.indexOf('HT') !== -1 || t.indexOf('MNF') !== -1 || t.indexOf('SNF') !== -1 || (g.awayScore !== undefined && g.homeScore !== undefined);
+  });
+
+  if (countBadge) countBadge.textContent = liveOrActive.length + ' partidos monitoreados';
+
+  if (liveOrActive.length === 0) {
+    grid.innerHTML = '<div class="prop-card"><p>No hay partidos en vivo detectados en este momento. Presiona <strong>🔄 Actualizar marcadores</strong> para consultar TheSportsDB.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = '';
+  liveOrActive.forEach(function(g) {
+    var hasScore = (g.awayScore !== null && g.awayScore !== undefined && g.homeScore !== null && g.homeScore !== undefined);
+    var scoreText = hasScore ? (g.away + ' ' + g.awayScore + ' – ' + g.homeScore + ' ' + g.home) : 'Pre-partido / Sin marcador aún';
+    var diff = hasScore ? (Number(g.homeScore) - Number(g.awayScore)) : 0;
+    var projDiff = Number(g.homeProj) - Number(g.awayProj);
+
+    var recTitle = 'Monitoreo activo';
+    var recBadge = 'pill-ok';
+    var recText = 'Espera confirmación de ritmo en el 2Q/3Q o un momio mejorado en Play Do It antes de entrar fuerte.';
+    var stakeLabel = '1% – 2% (Exploración)';
+
+    if (hasScore) {
+      var totalNow = Number(g.awayScore) + Number(g.homeScore);
+      if (projDiff > 2 && diff < 0) {
+        recTitle = 'OPORTUNIDAD FUERTE: ' + g.home + ' ML / Spread';
+        recBadge = 'pill-ev';
+        recText = 'El modelo proyectaba a ' + g.home + ' arriba (+' + projDiff.toFixed(1) + ' pts) pero va perdiendo por ' + Math.abs(diff) + '. Ideal para entrar con valor en vivo si la línea se abrió.';
+        stakeLabel = '3% – 5% (Dinero grande controlado)';
+      } else if (projDiff < -2 && diff > 0) {
+        recTitle = 'OPORTUNIDAD FUERTE: ' + g.away + ' ML / Spread';
+        recBadge = 'pill-ev';
+        recText = 'El modelo proyectaba a ' + g.away + ' arriba (+' + Math.abs(projDiff).toFixed(1) + ' pts) pero va abajo por ' + diff + '. Buen punto de entrada en vivo.';
+        stakeLabel = '3% – 5% (Dinero grande controlado)';
+      } else if (totalNow <= (g.total * 0.45) && String(g.time).toUpperCase().indexOf('Q4') !== -1) {
+        recTitle = 'TENDENCIA FUERTE: UNDER EN VIVO';
+        recBadge = 'pill-live';
+        recText = 'Ritmo anotador muy por debajo del total pre-partido (' + g.total + '). Solo ' + totalNow + ' pts acumulados.';
+        stakeLabel = '2.5% – 4% (Stake fuerte)';
+      } else if (Math.abs(diff) >= 10) {
+        recTitle = 'CONTROL DE RELOJ: ' + (diff > 0 ? g.home : g.away);
+        recBadge = 'pill-win';
+        recText = 'Ventaja de ' + Math.abs(diff) + ' pts. El líder tiende a correr el balón y consumir reloj.';
+        stakeLabel = '2% – 3% (Moderado)';
+      }
+    }
+
+    var card = document.createElement('div');
+    card.className = 'prop-card';
+    card.style.borderColor = recBadge === 'pill-ev' ? 'rgba(52,211,153,.5)' : 'rgba(148,163,184,0.18)';
+    card.innerHTML =
+      '<h4><span>' + logoBadge(g.away, false) + ' ' + g.away + ' @ ' + logoBadge(g.home, false) + ' ' + g.home + '</span><span class="pill ' + recBadge + '">' + g.time + '</span></h4>' +
+      '<div style="font-size:1.05rem;font-weight:800;margin:4px 0;color:var(--text);">' + scoreText + '</div>' +
+      '<div style="font-size:.78rem;color:var(--muted);">Línea ref: <strong>' + g.spread + '</strong> | O/U: <strong>' + g.total + '</strong> | Proy: ' + g.awayProj + '–' + g.homeProj + '</div>' +
+      '<div class="best-opp-box" style="margin:8px 0 6px;padding:10px;font-size:.82rem;">' +
+        '<strong>' + recTitle + '</strong><br>' +
+        '<span style="color:var(--muted);">' + recText + '</span><br>' +
+        '<span style="color:var(--accent);font-weight:700;display:inline-block;margin-top:4px;">Stake sugerido: ' + stakeLabel + '</span>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end;">' +
+        '<button type="button" class="btn-outline" onclick="openGame(\'' + g.id + '\')">Abrir Calculadora +EV →</button>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+window.renderLiveTab = renderLiveTab;
+
+async function cargarPartidosNFL(manual) {
+  var badge = document.getElementById('live-status-badge');
+  var btn = document.getElementById('btn-live-sync');
+  if (badge) badge.textContent = 'Actualizando en vivo...';
+  if (btn) btn.disabled = true;
+
+  var url = '/.netlify/functions/nfl';
+  try {
+    var resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    var datos = await resp.json();
+    var eventos = datos.events || [];
+    if (!eventos.length) throw new Error('Sin partidos en ESPN');
+
+    var tbody = document.getElementById('dashboard-tbody');
+    var select = document.getElementById('game-select');
+    var newGames = [];
+    var rowsHtml = '';
+    var optsHtml = '';
+
+    var savedGames = GAMES.slice();
+    function findSavedGame(away, home) {
+      var a = away.toLowerCase();
+      var h = home.toLowerCase();
+      return savedGames.find(function(g) {
+        return a.indexOf(g.away.toLowerCase()) !== -1 && h.indexOf(g.home.toLowerCase()) !== -1;
+      });
+    }
+
+    eventos.forEach(function(ev) {
+      var comp = (ev.competitions && ev.competitions[0]) || {};
+      var competitors = comp.competitors || [];
+      var homeComp = competitors.find(function(c) { return c.homeAway === 'home'; }) || competitors[0] || {};
+      var awayComp = competitors.find(function(c) { return c.homeAway === 'away'; }) || competitors[1] || {};
+
+      var awayName = (awayComp.team && (awayComp.team.shortDisplayName || awayComp.team.displayName)) || 'Away';
+      var homeName = (homeComp.team && (homeComp.team.shortDisplayName || homeComp.team.displayName)) || 'Home';
+      var awayAbbr = (awayComp.team && awayComp.team.abbreviation) || awayName.slice(0,3).toUpperCase();
+      var homeAbbr = (homeComp.team && homeComp.team.abbreviation) || homeName.slice(0,3).toUpperCase();
+
+      var state = (ev.status && ev.status.type && ev.status.type.state) || 'pre';
+      var shortDetail = (ev.status && ev.status.type && ev.status.type.shortDetail) || '';
+      var hasScore = (state === 'in' || state === 'post') && awayComp.score !== undefined && homeComp.score !== undefined;
+      var awayScore = hasScore ? Number(awayComp.score) : undefined;
+      var homeScore = hasScore ? Number(homeComp.score) : undefined;
+
+      var statusText = shortDetail || ev.date || 'Scheduled';
+      if (state === 'in') statusText = 'EN VIVO ' + shortDetail;
+      if (hasScore) statusText += ' • ' + awayScore + '-' + homeScore;
+
+      var venue = (comp.venue && comp.venue.fullName) ? comp.venue.fullName : 'Por confirmar';
+      var odd = (comp.odds && comp.odds[0]) || {};
+      var liveSpread = odd.details || null;
+      var liveTotal = (odd.overUnder !== undefined && odd.overUnder !== null) ? Number(odd.overUnder) : null;
+
+      var id = 'espn-' + ev.id;
+      var match = findSavedGame(awayName, homeName);
+      var spread = liveSpread || (match ? match.spread : 'N/D');
+      var total = liveTotal !== null ? liveTotal : (match ? match.total : 44.5);
+      var awayProb = match ? match.awayProb : 50;
+      var homeProb = match ? match.homeProb : 50;
+      var awayProj = match ? match.awayProj : 22.0;
+      var homeProj = match ? match.homeProj : 22.5;
+      var edge = state === 'in' ? ('VIVO ' + awayScore + '-' + homeScore) : (match ? match.edge : (liveSpread || 'En cartelera'));
+      var awayOut = match ? match.awayOut : ['Ver inactivos oficiales 90 min antes'];
+      var awayQ = match ? match.awayQ : ['Ver estatus pre-partido'];
+      var homeOut = match ? match.homeOut : ['Ver inactivos oficiales 90 min antes'];
+      var homeQ = match ? match.homeQ : ['Ver estatus pre-partido'];
+      var pick = match ? match.pick : 'Ingresa las cuotas de Play Do It en la calculadora de abajo para calcular el +EV.';
+      var summary = match ? match.summary : ('En vivo vía Netlify Function (ESPN): ' + awayName + ' @ ' + homeName + ' (' + statusText + ') en ' + venue + '.');
+      if (match) id = match.id;
+
+      var pillClass = state === 'in' ? 'pill-live' : (state === 'post' ? 'pill-ok' : 'pill-ev');
+
+      newGames.push({
+        id: id, time: statusText, away: awayName, home: homeName,
+        awayScore: awayScore, homeScore: homeScore,
+        venue: venue, spread: spread, total: total,
+        awayProb: awayProb, homeProb: homeProb, awayProj: awayProj, homeProj: homeProj, edge: edge,
+        summary: summary,
+        awayOut: awayOut, awayQ: awayQ,
+        homeOut: homeOut, homeQ: homeQ,
+        pick: pick
+      });
+
+      rowsHtml += '<tr class="game-row" data-game-id="' + id + '" onclick="openGame(\'' + id + '\')" role="button" tabindex="0">' +
+        '<td><span class="pill ' + pillClass + '">' + statusText + '</span></td>' +
+        '<td><span class="team-chip"><span class="team-logo" style="background:#2b3e55;color:#fff">' + awayAbbr + '</span><strong>' + awayName + '</strong></span>' +
+        ' <span style="color:var(--muted);font-size:.78rem;margin:0 4px;">@</span> ' +
+        '<span class="team-chip"><span class="team-logo" style="background:#006994;color:#fff">' + homeAbbr + '</span><strong>' + homeName + '</strong></span></td>' +
+        '<td style="color:var(--muted);font-size:.82rem">' + venue + '</td>' +
+        '<td>' + spread + '</td><td>' + total + '</td>' +
+        '<td><div style="font-size:.76rem">' + awayProb + '% / ' + homeProb + '%</div><div class="prob-bar"><div class="prob-away" style="width:' + awayProb + '%"></div><div class="prob-home" style="width:' + homeProb + '%"></div></div></td>' +
+        '<td><span class="pill ' + pillClass + '">' + edge + '</span></td>' +
+        '<td><a href="#tab-game" class="btn-outline" style="display:inline-block;text-decoration:none;white-space:nowrap;border-color:var(--accent);color:var(--accent)" onclick="openGame(\'' + id + '\'); return false;">Ver →</a></td>' +
+      '</tr>';
+
+      optsHtml += '<option value="' + id + '">' + statusText + ' — ' + awayName + ' @ ' + homeName + '</option>';
+    });
+
+    GAMES.length = 0;
+    newGames.forEach(function(g) { GAMES.push(g); });
+    if (tbody) tbody.innerHTML = rowsHtml;
+    if (select) select.innerHTML = optsHtml;
+    currentGame = GAMES[0];
+    renderLiveTab();
+
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, '0');
+    var mm = String(now.getMinutes()).padStart(2, '0');
+    if (badge) badge.textContent = 'En vivo (Proxy Netlify) • ' + newGames.length + ' partidos (' + hh + ':' + mm + ')';
+  } catch (err) {
+    if (badge) badge.textContent = 'Proxy no detectado — usando datos guardados';
+    if (manual) alert('No se pudo leer /.netlify/functions/nfl (' + err.message + '). Asegúrate de subir nfl.js en la carpeta netlify/functions/ de tu sitio en Netlify.');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+window.cargarPartidosNFL = cargarPartidosNFL;
+
+// Auto-actualización cada 60 segundos mientras la página esté abierta
+setInterval(function() {
+  if (!document.hidden) cargarPartidosNFL(false);
+}, 60000);
+
+renderAllSGPs();
+renderLiveTab();
+renderAllProps();
+calcKelly();
+renderParlay();
+</script>
+</body>
+</html>
