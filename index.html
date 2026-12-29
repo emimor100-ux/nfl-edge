@@ -612,6 +612,11 @@
           <span class="pill pill-ev" id="gv-meta">7:20 PM CST</span>
         </div>
         <p id="gv-summary" style="font-size:.86rem;color:var(--muted);line-height:1.5;margin-bottom:12px;"></p>
+        <div id="gv-live-panel" style="background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(52,211,153,.08));border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:.88rem;line-height:1.55;">
+          <div><strong>Marcador en vivo:</strong> <span id="gv-live-score" style="color:var(--text);font-weight:800;">—</span></div>
+          <div style="margin-top:4px;"><strong>Proyección en vivo:</strong> <span id="gv-live-proj" style="color:var(--accent);font-weight:700;">—</span></div>
+          <div style="margin-top:4px;"><strong>Mejor pick en vivo:</strong> <span id="gv-live-pick" style="color:var(--mint);font-weight:700;">—</span></div>
+        </div>
         <div class="injury-box" id="gv-injuries"></div>
         <div style="margin-top:16px;">
           <div class="section-title"><span>Simulador Monte Carlo (10,000 iteraciones)</span><span id="mc-result" style="font-size:.82rem;color:var(--accent)"></span></div>
@@ -1061,6 +1066,55 @@ function renderGameView() {
   document.getElementById('gv-title').innerHTML = '<span class="team-chip">' + logoBadge(currentGame.away, true) + '<span>' + currentGame.away + '</span></span> <span style="color:var(--muted);font-weight:400;margin:0 6px;">@</span> <span class="team-chip">' + logoBadge(currentGame.home, true) + '<span>' + currentGame.home + '</span></span>';
   document.getElementById('gv-meta').textContent = currentGame.time + ' • ' + currentGame.venue;
   document.getElementById('gv-summary').textContent = currentGame.summary;
+  // Panel en vivo dentro del partido (NO toca el fetch ni el auto-refresh)
+  var elScore = document.getElementById('gv-live-score');
+  var elProj = document.getElementById('gv-live-proj');
+  var elPick = document.getElementById('gv-live-pick');
+  if (elScore && elProj && elPick) {
+    var hasScore = (currentGame.awayScore !== null && currentGame.awayScore !== undefined && currentGame.homeScore !== null && currentGame.homeScore !== undefined);
+    var tUp = String(currentGame.time || '').toUpperCase();
+    var isFinal = tUp.indexOf('FINAL') !== -1 || tUp.indexOf('FT') !== -1;
+
+    if (hasScore) {
+      elScore.textContent = currentGame.away + ' ' + currentGame.awayScore + ' – ' + currentGame.homeScore + ' ' + currentGame.home + ' (' + currentGame.time + ')';
+    } else {
+      elScore.textContent = 'Sin marcador aún (' + currentGame.time + ')';
+    }
+
+    var aProjLive = Number(currentGame.awayProj);
+    var hProjLive = Number(currentGame.homeProj);
+    var diff = hasScore ? (Number(currentGame.homeScore) - Number(currentGame.awayScore)) : 0;
+    var projDiff = hProjLive - aProjLive;
+    var totalNow = hasScore ? (Number(currentGame.awayScore) + Number(currentGame.homeScore)) : 0;
+
+    if (isFinal && hasScore) {
+      elProj.textContent = 'Finalizado — ' + currentGame.away + ' ' + currentGame.awayScore + ' – ' + currentGame.homeScore + ' ' + currentGame.home;
+      elPick.textContent = 'Partido cerrado (ya no hay picks en vivo disponibles).';
+    } else if (hasScore) {
+      // Proyección ajustada al marcador actual
+      var estAway = Math.max(Number(currentGame.awayScore), Math.round((Number(currentGame.awayScore) * 0.55 + aProjLive * 0.45) * 10) / 10);
+      var estHome = Math.max(Number(currentGame.homeScore), Math.round((Number(currentGame.homeScore) * 0.55 + hProjLive * 0.45) * 10) / 10);
+      var estTotal = Math.round((estAway + estHome) * 10) / 10;
+      elProj.textContent = currentGame.away + ' ' + estAway + ' – ' + estHome + ' ' + currentGame.home + ' (Total est: ' + estTotal + ' pts)';
+
+      // Mejor pick en vivo
+      if (projDiff > 2 && diff < 0) {
+        elPick.textContent = currentGame.home + ' ML / Spread en vivo (favorito del modelo abajo por ' + Math.abs(diff) + ' pts)';
+      } else if (projDiff < -2 && diff > 0) {
+        elPick.textContent = currentGame.away + ' ML / Spread en vivo (favorito del modelo abajo por ' + diff + ' pts)';
+      } else if (totalNow <= (currentGame.total * 0.45) && tUp.indexOf('Q4') !== -1) {
+        elPick.textContent = 'Under ' + currentGame.total + ' en vivo (ritmo bajo: ' + totalNow + ' pts acumulados)';
+      } else if (Math.abs(diff) >= 10) {
+        var leader = diff > 0 ? currentGame.home : currentGame.away;
+        elPick.textContent = leader + ' ML / Control de reloj (ventaja de ' + Math.abs(diff) + ' pts)';
+      } else {
+        elPick.textContent = (projDiff >= 0 ? currentGame.home : currentGame.away) + ' (' + currentGame.spread + ') — usa la calculadora +EV abajo con el momio actual';
+      }
+    } else {
+      elProj.textContent = currentGame.away + ' ' + aProjLive + ' – ' + hProjLive + ' ' + currentGame.home + ' (O/U ' + currentGame.total + ')';
+      elPick.textContent = currentGame.edge + ' (' + currentGame.spread + ')';
+    }
+  }
   document.getElementById('gv-pick').innerHTML = '<strong>Conclusión del modelo:</strong><br>' + currentGame.pick + '<br><br><strong>Línea de referencia:</strong> ' + currentGame.spread + ' | Total ' + currentGame.total + '<br><strong>Proyección base:</strong> ' + currentGame.away + ' ' + currentGame.awayProj + ' – ' + currentGame.home + ' ' + currentGame.homeProj;
 
   document.getElementById('gv-injuries').innerHTML =
